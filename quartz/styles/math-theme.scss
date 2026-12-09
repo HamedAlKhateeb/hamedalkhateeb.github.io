@@ -56,14 +56,14 @@ body:has(.math-article):root[saved-theme="dark"] {
 }
 
 .sidebar.right .toc .toc-header h3 {
-  color: #8a252c;
+  color: var(--accent-primary-text);
   font-family: var(--headerFont);
   font-size: 1.05rem;
   margin-bottom: 0.4rem;
 }
 
 :root[saved-theme="dark"] .sidebar.right .toc .toc-header h3 {
-  color: #d1565e;
+  color: var(--accent-primary-text);
 }
 
 .sidebar.right .toc .toc-content a {

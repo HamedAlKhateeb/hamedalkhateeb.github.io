@@ -43,7 +43,6 @@ export default ((opts: Options) => {
 
     if (disableComment || !isAllowed) return <></>
 
-    // لغة واجهة التعليقات تتبع لغة الصفحة (العربية للعربي والإنجليزية لغيره)
     const lang = slug.startsWith("ar/") || slug === "ar" ? "ar" : "en"
 
     return (
@@ -60,336 +59,295 @@ export default ((opts: Options) => {
   Comments.afterDOMLoaded = script
   Comments.css = `
     /* ════════════════════════════════════════════════════════════
-       Neo-brutalist Retro Comments System
-       Matches Blog Theme (Amiri / IBM Plex, Borders, Yellow Accent)
+       Editorial Comments, Reactions & Social Share System
        ════════════════════════════════════════════════════════════ */
 
     .firebase-comments {
-      margin: 3.5rem auto 2rem auto;
-      padding-top: 2rem;
-      border-top: 2px dashed var(--nb-line, #000);
+      margin: var(--space-10, 40px) auto var(--space-6, 24px) auto;
+      padding-top: var(--space-8, 32px);
+      border-top: 1px solid var(--border-subtle);
       width: 100%;
-      max-width: var(--reading-width, 950px);
+      max-width: var(--reading-width, 880px);
       box-sizing: border-box;
-      color: var(--color-ink, #000);
+      color: var(--text-primary);
     }
 
-    /* ── LTR & RTL Enforcements ── */
     .firebase-comments[dir="ltr"],
     .firebase-comments[data-lang="en"] {
       direction: ltr !important;
       text-align: left !important;
       font-family: var(--font-english);
-
-      .fc-header, .fc-title, .fc-share-title, .fc-reactions-title,
-      .fc-textarea, .fc-guest-input, .fc-edit-textarea, .fc-reply-textarea,
-      .fc-comment-content, .fc-comment-text, .fc-author-row, .fc-comment-meta,
-      .fc-live-preview {
-        direction: ltr !important;
-        text-align: left !important;
-      }
-
-      .fc-reply {
-        border-inline-start: 2.5px solid var(--nb-line, #000);
-        margin-inline-start: 1.5rem;
-        padding-inline-start: 0.85rem;
-        border-inline-end: none;
-        padding-inline-end: 0;
-      }
-
-      .fc-save-label, .fc-save-label span {
-        direction: ltr;
-        justify-content: flex-start;
-      }
     }
 
     .firebase-comments[dir="rtl"],
     .firebase-comments[data-lang="ar"] {
       direction: rtl !important;
       text-align: right !important;
-      font-family: var(--font-arabic);
+      font-family: var(--font-arabic-ui);
+    }
 
-      .fc-header, .fc-title, .fc-share-title, .fc-reactions-title {
-        font-family: var(--font-arabic-display) !important;
-      }
+    .firebase-comments .fc-header,
+    .firebase-comments .fc-title,
+    .firebase-comments .fc-share-title,
+    .firebase-comments .fc-reactions-title {
+      font-family: var(--font-arabic-display);
+    }
 
-      .fc-header, .fc-title, .fc-share-title, .fc-reactions-title,
-      .fc-textarea, .fc-guest-input, .fc-edit-textarea, .fc-reply-textarea,
-      .fc-comment-content, .fc-comment-text, .fc-author-row, .fc-comment-meta,
-      .fc-live-preview {
-        direction: rtl !important;
-        text-align: right !important;
-      }
-
-      .fc-reply {
-        border-inline-start: 2.5px solid var(--nb-line, #000);
-        margin-inline-start: 1.5rem;
-        padding-inline-start: 0.85rem;
-        border-inline-end: none;
-        padding-inline-end: 0;
-      }
-
-      .fc-save-label, .fc-save-label span {
-        direction: rtl;
-        justify-content: flex-start;
-      }
+    .firebase-comments .fc-reply {
+      border-inline-start: 2px solid var(--border-strong);
+      margin-inline-start: var(--space-5, 20px);
+      padding-inline-start: var(--space-4, 16px);
     }
 
     /* ── Article Reactions Card ── */
     .fc-article-reactions {
-      margin-bottom: 2rem;
-      padding: 1.25rem 1.5rem;
-      background: var(--color-surface-elevated, #fff);
-      border: 2px solid var(--nb-line, #000);
-      box-shadow: 3.5px 3.5px 0 0 var(--nb-line, #000);
-      border-radius: 6px;
+      margin-bottom: var(--space-6, 24px);
+      padding: var(--space-5, 20px) var(--space-6, 24px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-xs);
+      border-radius: var(--radius-lg, 12px);
       text-align: center;
     }
     .fc-reactions-title {
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: var(--color-ink, #000);
-      margin-bottom: 0.9rem;
+      font-size: var(--text-base, 1rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: var(--space-4, 16px);
     }
     .fc-reactions {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
+      gap: var(--space-2, 8px);
     }
     .fc-reaction-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 12px;
-      border: 1.5px solid var(--nb-line, #000);
-      box-shadow: 2px 2px 0 0 var(--nb-line, #000);
-      border-radius: 20px;
-      background: var(--color-field, #fdfbf7);
+      gap: 6px;
+      padding: 6px 14px;
+      min-height: 36px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md, 8px);
+      background: var(--bg-muted);
       cursor: pointer;
-      font-size: 1rem;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
       user-select: none;
     }
     .fc-reaction-btn:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 3px 3px 0 0 var(--nb-line, #000);
-      background: var(--nb-main, #f6c445);
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
     }
     .fc-reaction-btn.reacted {
-      background: var(--nb-main, #f6c445);
-      border-color: var(--nb-line, #000);
+      background: var(--accent-primary-subtle);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary-text);
     }
     .fc-reaction-count {
-      font-size: 0.82rem;
-      color: var(--color-ink, #000);
-      font-weight: 700;
+      font-size: var(--text-xs, 0.78rem);
+      color: inherit;
+      font-weight: 600;
     }
 
-    /* ── Social Share Card ── */
+    /* ── Social Share Card (Consistent 40x40px 1:1 Icon Controls) ── */
     .fc-share-wrapper {
       text-align: center;
-      margin-top: 1.5rem;
-      margin-bottom: 2.5rem;
-      padding-bottom: 1.75rem;
-      border-bottom: 1.5px dashed var(--nb-line, #000);
+      margin-top: var(--space-5, 20px);
+      margin-bottom: var(--space-8, 32px);
+      padding-bottom: var(--space-6, 24px);
+      border-bottom: 1px solid var(--border-subtle);
     }
     .fc-share-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--color-ink, #000);
-      margin-bottom: 1rem;
+      font-size: var(--text-sm, 0.875rem);
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-3, 12px);
     }
     .fc-share-buttons {
       display: flex;
       justify-content: center;
-      gap: 12px;
+      gap: var(--space-2, 8px);
       flex-wrap: wrap;
     }
     .fc-share-btn {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: var(--color-surface-elevated, #fff);
-      border: 1.5px solid var(--nb-line, #000);
-      box-shadow: 2px 2px 0 0 var(--nb-line, #000);
-      color: var(--color-ink, #000);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+      width: var(--icon-btn-size, 40px);
+      height: var(--icon-btn-size, 40px);
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-md, 8px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
       text-decoration: none;
     }
     .fc-share-btn svg {
-      width: 19px;
-      height: 19px;
+      width: 18px;
+      height: 18px;
     }
     .fc-share-btn:hover {
-      transform: translate(-1.5px, -1.5px);
-      box-shadow: 3.5px 3.5px 0 0 var(--nb-line, #000);
+      background: var(--bg-muted);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary-text);
     }
-    .fc-share-btn.fb:hover { background-color: #1877F2; color: #fff; }
-    .fc-share-btn.li:hover { background-color: #0A66C2; color: #fff; }
-    .fc-share-btn.tg:hover { background-color: #26A5E4; color: #fff; }
-    .fc-share-btn.wa:hover { background-color: #25D366; color: #fff; }
-    .fc-share-btn.x:hover { background-color: #000; color: #fff; }
 
     /* ── Comments Header & Tabs ── */
     .fc-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 1.5rem;
+      margin-bottom: var(--space-5, 20px);
       flex-wrap: wrap;
-      gap: 10px;
+      gap: var(--space-3, 12px);
     }
     .fc-title {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--color-ink, #000);
+      font-size: var(--text-xl, 1.35rem);
+      font-weight: 700;
+      color: var(--text-primary);
       margin: 0;
     }
     .fc-auth-tabs {
       display: flex;
-      gap: 6px;
+      gap: var(--space-2, 8px);
       align-items: center;
     }
     .fc-tab-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 0.35rem 0.85rem;
-      border: 1.5px solid var(--nb-line, #000);
-      box-shadow: 1.5px 1.5px 0 0 var(--nb-line, #000);
-      border-radius: 4px;
-      background: var(--color-surface-elevated, #fff);
-      color: var(--color-ink, #000);
-      font-size: 0.82rem;
+      gap: 6px;
+      padding: 6px 14px;
+      min-height: 36px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md, 8px);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: var(--text-sm, 0.875rem);
       font-family: inherit;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
       white-space: nowrap;
     }
     .fc-tab-btn:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 2.5px 2.5px 0 0 var(--nb-line, #000);
+      background: var(--bg-muted);
+      color: var(--text-primary);
     }
     .fc-tab-active {
-      background: var(--nb-main, #f6c445) !important;
-      color: #000 !important;
-      transform: translate(-1px, -1px);
-      box-shadow: 2.5px 2.5px 0 0 var(--nb-line, #000);
+      background: var(--accent-primary-subtle) !important;
+      border-color: var(--accent-primary) !important;
+      color: var(--accent-primary-text) !important;
     }
 
     /* ── Auth Area ── */
     .fc-google-login-area {
-      margin-bottom: 1.25rem;
+      margin-bottom: var(--space-4, 16px);
     }
     .fc-login-btn {
-      background: var(--color-surface-elevated, #fff);
-      color: var(--color-ink, #000);
-      border: 1.5px solid var(--nb-line, #000);
-      box-shadow: 2.5px 2.5px 0 0 var(--nb-line, #000);
-      padding: 0.45rem 1rem;
-      border-radius: 4px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 8px 16px;
+      min-height: 40px;
+      border-radius: var(--radius-md, 8px);
       cursor: pointer;
-      font-size: 0.88rem;
-      font-weight: 700;
+      font-size: var(--text-sm, 0.875rem);
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      gap: 8px;
+      transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
     }
     .fc-login-btn:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 3.5px 3.5px 0 0 var(--nb-line, #000);
-      background: var(--color-field, #fdfbf7);
+      background: var(--bg-muted);
+      border-color: var(--accent-primary);
     }
     .fc-user-info {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
-      padding: 0.5rem 0.75rem;
-      background: var(--color-field, #fdfbf7);
-      border: 1.5px solid var(--nb-line, #000);
-      border-radius: 4px;
-      box-shadow: 1.5px 1.5px 0 0 var(--nb-line, #000);
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md, 8px);
       width: fit-content;
-      margin-bottom: 0.75rem;
+      margin-bottom: var(--space-3, 12px);
     }
     .fc-user-avatar {
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      border: 1px solid var(--nb-line, #000);
+      border: 1px solid var(--border-subtle);
     }
     .fc-logout-btn {
       background: none;
       border: none;
-      color: var(--color-ink-muted, #666);
+      color: var(--text-secondary);
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: var(--text-xs, 0.78rem);
       text-decoration: underline;
       font-family: inherit;
     }
     .fc-logout-btn:hover {
-      color: #e53935;
+      color: var(--state-error);
     }
 
-    /* ── Compose & Obsidian-style Editor Wrap ── */
+    /* ── Compose & Editor Wrap ── */
     .fc-compose {
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
-      margin-bottom: 2.5rem;
+      gap: var(--space-3, 12px);
+      margin-bottom: var(--space-8, 32px);
     }
     .fc-editor-wrap {
       display: flex;
       flex-direction: column;
-      border: 2px solid var(--nb-line, #000);
-      box-shadow: 3.5px 3.5px 0 0 var(--nb-line, #000);
-      border-radius: 6px;
-      background: var(--color-surface-elevated, #fff);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-xs);
+      border-radius: var(--radius-md, 8px);
+      background: var(--bg-surface);
       overflow: hidden;
-      transition: box-shadow 0.15s ease;
+      transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
     }
     .fc-editor-wrap:focus-within {
-      box-shadow: 4.5px 4.5px 0 0 var(--nb-line, #000);
+      border-color: var(--accent-primary);
+      box-shadow: var(--focus-ring);
     }
 
-    /* Obsidian Toolbar */
     .fc-toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.4rem 0.6rem;
-      background: var(--color-field, #fdfbf7);
-      border-bottom: 1.5px solid var(--nb-line, #000);
+      padding: 6px 10px;
+      background: var(--bg-muted);
+      border-bottom: 1px solid var(--border-subtle);
       flex-wrap: wrap;
       gap: 6px;
     }
     .fc-toolbar-tools {
       display: flex;
-      gap: 3px;
+      gap: 4px;
       align-items: center;
     }
     .fc-toolbar-tools button {
       background: transparent;
       border: 1px solid transparent;
-      border-radius: 4px;
+      border-radius: var(--radius-xs, 4px);
       cursor: pointer;
-      padding: 0.2rem 0.5rem;
-      color: var(--color-ink, #000);
-      font-size: 0.88rem;
+      padding: 4px 8px;
+      color: var(--text-primary);
+      font-size: var(--text-sm, 0.875rem);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.1s, border 0.1s;
+      transition: background-color var(--duration-fast), border-color var(--duration-fast);
     }
     .fc-toolbar-tools button:hover {
-      background: var(--color-surface-elevated, #fff);
-      border: 1px solid var(--nb-line, #000);
+      background: var(--bg-surface);
+      border-color: var(--border-subtle);
     }
     .fc-toolbar-modes {
       display: flex;
@@ -400,138 +358,129 @@ export default ((opts: Options) => {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 0.2rem 0.6rem;
-      border: 1.5px solid var(--nb-line, #000) !important;
-      border-radius: 4px;
-      background: var(--color-surface-elevated, #fff);
-      color: var(--color-ink, #000);
-      font-size: 0.78rem;
-      font-weight: 700;
+      padding: 4px 10px;
+      border: 1px solid var(--border-subtle) !important;
+      border-radius: var(--radius-xs, 4px);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: var(--text-xs, 0.78rem);
+      font-weight: 600;
       cursor: pointer;
       font-family: inherit;
-      transition: background 0.15s, transform 0.1s;
     }
     .fc-mode-btn.active {
-      background: var(--nb-main, #f6c445) !important;
-      color: #000 !important;
+      background: var(--accent-primary-subtle) !important;
+      border-color: var(--accent-primary) !important;
+      color: var(--accent-primary-text) !important;
     }
 
-    /* Editor Body (Textarea + In-place Live Preview) */
     .fc-editor-body {
       position: relative;
       width: 100%;
-      min-height: 95px;
+      min-height: 96px;
     }
     .fc-textarea {
       width: 100%;
-      min-height: 95px;
-      padding: 0.85rem 1rem;
+      min-height: 96px;
+      padding: var(--space-3, 12px) var(--space-4, 16px);
       border: none;
       background: transparent;
-      color: var(--color-ink, #000);
+      color: var(--text-primary);
       font-family: inherit;
       font-size: 0.95rem;
-      line-height: 1.6;
+      line-height: 1.65;
       resize: vertical;
       box-sizing: border-box;
       display: block;
     }
-    .fc-textarea:focus {
-      outline: none;
-    }
+    .fc-textarea:focus { outline: none; }
     .fc-live-preview {
-      min-height: 95px;
-      padding: 0.85rem 1rem;
-      background: var(--color-surface-elevated, #fff);
-      color: var(--color-ink, #000);
-      line-height: 1.6;
+      min-height: 96px;
+      padding: var(--space-3, 12px) var(--space-4, 16px);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      line-height: 1.65;
       font-size: 0.95rem;
       box-sizing: border-box;
       cursor: text;
     }
 
-    /* Submit Button */
     .fc-submit-btn {
       align-self: flex-end;
-      background: var(--nb-main, #f6c445);
-      color: #000;
-      border: 1.5px solid var(--nb-line, #000);
-      box-shadow: 2.5px 2.5px 0 0 var(--nb-line, #000);
-      padding: 0.45rem 1.4rem;
-      border-radius: 4px;
+      background: var(--accent-primary);
+      color: #ffffff;
+      border: 1px solid var(--accent-primary);
+      padding: 8px 20px;
+      min-height: 40px;
+      border-radius: var(--radius-md, 8px);
       cursor: pointer;
-      font-weight: 800;
-      font-size: 0.9rem;
+      font-weight: 600;
+      font-size: var(--text-sm, 0.875rem);
       font-family: inherit;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
     }
     .fc-submit-btn:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 3.5px 3.5px 0 0 var(--nb-line, #000);
-      background: var(--nb-main-hover, #e5a822);
+      background: var(--accent-primary-hover);
+      border-color: var(--accent-primary-hover);
     }
     .fc-submit-btn:disabled {
       opacity: 0.5;
       cursor: not-allowed;
-      transform: none;
-      box-shadow: 1.5px 1.5px 0 0 var(--nb-line, #000);
     }
 
     /* ── Guest Form ── */
     .fc-guest-form {
       display: flex;
       flex-direction: column;
-      gap: 0.6rem;
-      padding: 0.85rem 1rem;
-      background: var(--color-field, #fdfbf7);
-      border: 1.5px solid var(--nb-line, #000);
-      box-shadow: 2px 2px 0 0 var(--nb-line, #000);
-      border-radius: 6px;
+      gap: 10px;
+      padding: var(--space-4, 16px);
+      background: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md, 8px);
     }
     .fc-guest-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.6rem;
+      gap: 10px;
     }
     @media (max-width: 520px) {
       .fc-guest-row { grid-template-columns: 1fr; }
     }
     .fc-guest-input {
       width: 100%;
-      padding: 0.5rem 0.75rem;
-      border: 1.5px solid var(--nb-line, #000);
-      border-radius: 4px;
-      background: var(--color-surface-elevated, #fff);
-      color: var(--color-ink, #000);
+      padding: 8px 12px;
+      min-height: 40px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm, 6px);
+      background: var(--bg-surface);
+      color: var(--text-primary);
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: var(--text-sm, 0.875rem);
       box-sizing: border-box;
-      transition: box-shadow 0.15s;
+      transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
     }
     .fc-guest-input:focus {
       outline: none;
-      box-shadow: 2px 2px 0 0 var(--nb-line, #000);
+      border-color: var(--accent-primary);
+      box-shadow: var(--focus-ring);
     }
     .fc-guest-input::placeholder {
-      color: var(--color-ink-muted, #78716c);
+      color: var(--text-secondary);
     }
-    .fc-guest-input-full {
-      width: 100%;
-    }
+    .fc-guest-input-full { width: 100%; }
     .fc-save-label {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      font-size: 0.82rem;
-      color: var(--color-ink-muted, #78716c);
+      gap: 8px;
+      font-size: var(--text-xs, 0.78rem);
+      color: var(--text-secondary);
       cursor: pointer;
       user-select: none;
-      margin: 0.2rem 0;
     }
     .fc-save-checkbox {
-      width: 15px;
-      height: 15px;
-      accent-color: var(--nb-main, #f6c445);
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-primary);
       cursor: pointer;
       margin: 0;
     }
@@ -540,28 +489,27 @@ export default ((opts: Options) => {
     .fc-list {
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
-      margin-top: 1rem;
+      gap: var(--space-5, 20px);
+      margin-top: var(--space-4, 16px);
     }
     .fc-loading {
       text-align: center;
-      color: var(--color-ink-muted, #6b665f);
-      padding: 2rem 0;
-      font-style: italic;
+      color: var(--text-secondary);
+      padding: var(--space-6, 24px) 0;
+      font-size: var(--text-sm, 0.875rem);
     }
 
-    /* ── Single Comment ── */
     .fc-comment {
       display: flex;
-      gap: 0.85rem;
+      gap: var(--space-3, 12px);
     }
     .fc-comment-avatar {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      border: 1.5px solid var(--nb-line, #000);
+      border: 1px solid var(--border-subtle);
       flex-shrink: 0;
-      background: var(--color-field, #fdfbf7);
+      background: var(--bg-muted);
     }
     .fc-comment-body {
       flex: 1;
@@ -570,240 +518,199 @@ export default ((opts: Options) => {
       min-width: 0;
     }
     .fc-comment-content {
-      background: var(--color-field, #fdfbf7);
-      border: 1.5px solid var(--nb-line, #000);
-      box-shadow: 2.5px 2.5px 0 0 var(--nb-line, #000);
-      padding: 0.85rem 1.15rem;
-      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-xs);
+      padding: var(--space-4, 16px);
+      border-radius: var(--radius-md, 8px);
     }
     .fc-comment-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.5rem;
-      font-size: 0.88rem;
+      margin-bottom: var(--space-2, 8px);
+      font-size: var(--text-sm, 0.875rem);
       flex-wrap: wrap;
       gap: 6px;
     }
     .fc-author-row {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 8px;
       flex-wrap: wrap;
     }
     .fc-comment-author {
-      font-weight: 800;
-      color: var(--color-ink, #000);
+      font-weight: 700;
+      color: var(--text-primary);
     }
     .fc-author-link {
-      font-weight: 800;
-      color: var(--color-ink, #000) !important;
+      font-weight: 700;
+      color: var(--accent-primary-text) !important;
       text-decoration: underline;
     }
     .fc-guest-badge {
       display: inline-block;
-      font-size: 0.65rem;
-      padding: 1px 6px;
-      border-radius: 10px;
-      background: var(--color-surface-elevated, #fff);
-      border: 1px solid var(--nb-line, #000);
-      color: var(--color-ink, #000);
-      font-weight: 700;
-      vertical-align: middle;
+      font-size: 0.7rem;
+      padding: 1px 8px;
+      border-radius: var(--radius-xs, 4px);
+      background: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
     }
     .fc-comment-meta {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 8px;
     }
     .fc-comment-date {
-      color: var(--color-ink-muted, #78716c);
-      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-size: var(--text-xs, 0.78rem);
     }
     .fc-edited-badge {
       font-size: 0.72rem;
-      color: var(--color-ink-muted, #78716c);
+      color: var(--text-secondary);
       font-style: italic;
     }
 
-    /* Markdown Text Inside Comments */
     .fc-comment-text {
-      color: var(--color-ink, #000);
-      line-height: 1.65;
+      color: var(--text-primary);
+      line-height: 1.7;
       word-break: break-word;
     }
-    .fc-comment-text p {
-      margin: 0 0 0.5rem 0;
-    }
-    .fc-comment-text p:last-child {
-      margin-bottom: 0;
-    }
-    .fc-comment-text h3 {
-      margin: 0.5rem 0 0.3rem;
-      font-size: 1.1rem;
-      color: var(--color-ink, #000);
-    }
+    .fc-comment-text p { margin: 0 0 0.5rem 0; }
+    .fc-comment-text p:last-child { margin-bottom: 0; }
     .fc-comment-text code {
-      background: rgba(0, 0, 0, 0.06);
-      border: 1px solid rgba(0, 0, 0, 0.15);
+      background: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
       padding: 0.1rem 0.35rem;
-      border-radius: 3px;
+      border-radius: var(--radius-xs, 4px);
       font-size: 0.85em;
-      font-family: var(--font-code, monospace);
-    }
-    [saved-theme="dark"] .fc-comment-text code {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.2);
+      font-family: var(--font-code);
     }
     .fc-comment-text a {
-      color: var(--color-ink, #000);
+      color: var(--accent-primary-text);
       text-decoration: underline;
       font-weight: 600;
     }
 
-    /* Action Bar (Like, Reply, Edit, Delete) */
     .fc-comment-actions {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-top: 0.5rem;
+      margin-top: var(--space-2, 8px);
     }
     .fc-like-btn, .fc-reply-btn {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: var(--color-surface-elevated, #fff);
-      border: 1.2px solid var(--nb-line, #000);
-      box-shadow: 1px 1px 0 0 var(--nb-line, #000);
-      border-radius: 14px;
-      padding: 2px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm, 6px);
+      padding: 3px 10px;
       cursor: pointer;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--color-ink, #000);
-      transition: transform 0.1s, box-shadow 0.1s;
+      font-size: var(--text-xs, 0.78rem);
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background-color var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
     }
     .fc-like-btn:hover, .fc-reply-btn:hover {
-      transform: translate(-0.5px, -0.5px);
-      box-shadow: 1.5px 1.5px 0 0 var(--nb-line, #000);
-      background: var(--color-field, #fdfbf7);
+      background: var(--bg-muted);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
     }
     .fc-like-btn.liked {
-      background: var(--nb-main, #f6c445);
+      background: var(--accent-primary-subtle);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary-text);
     }
-    .fc-like-count {
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
+    .fc-like-count { font-size: 0.76rem; font-weight: 600; }
     .fc-edit-btn, .fc-delete-btn, .fc-ban-btn {
       background: none;
       border: none;
       cursor: pointer;
-      font-size: 0.78rem;
-      padding: 0;
+      font-size: var(--text-xs, 0.78rem);
+      padding: 2px 4px;
       font-family: inherit;
     }
-    .fc-edit-btn { color: var(--color-ink-muted, #78716c); }
-    .fc-edit-btn:hover { color: var(--color-ink, #000); text-decoration: underline; }
-    .fc-delete-btn { color: #e53935; }
+    .fc-edit-btn { color: var(--text-secondary); }
+    .fc-edit-btn:hover { color: var(--text-primary); text-decoration: underline; }
+    .fc-delete-btn { color: var(--state-error); }
     .fc-delete-btn:hover { text-decoration: underline; }
-    .fc-ban-btn { color: #e65100; }
+    .fc-ban-btn { color: var(--state-warning); }
     .fc-ban-btn:hover { text-decoration: underline; }
 
-    /* Nested Replies */
     .fc-replies-area {
-      margin-top: 0.85rem;
+      margin-top: var(--space-3, 12px);
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: var(--space-3, 12px);
     }
-    .fc-reply-avatar {
-      width: 28px !important;
-      height: 28px !important;
-    }
+    .fc-reply-avatar { width: 28px !important; height: 28px !important; }
     .fc-reply-form {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
-      padding: 0.75rem;
-      background: var(--color-field, #fdfbf7);
-      border: 1.5px solid var(--nb-line, #000);
-      box-shadow: 2px 2px 0 0 var(--nb-line, #000);
-      border-radius: 6px;
+      gap: 8px;
+      padding: var(--space-3, 12px);
+      background: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md, 8px);
     }
-    .fc-reply-textarea {
+    .fc-reply-textarea, .fc-edit-textarea {
       width: 100%;
-      min-height: 70px;
-      padding: 0.6rem 0.8rem;
-      border: none;
-      background: transparent;
-      color: var(--color-ink, #000);
+      min-height: 72px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm, 6px);
+      background: var(--bg-surface);
+      color: var(--text-primary);
       font-family: inherit;
       font-size: 0.9rem;
       resize: vertical;
       box-sizing: border-box;
     }
-    .fc-reply-textarea:focus { outline: none; }
-    .fc-reply-actions {
+    .fc-reply-textarea:focus, .fc-edit-textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: var(--focus-ring);
+    }
+    .fc-reply-actions, .fc-edit-actions {
       display: flex;
-      gap: 0.6rem;
+      gap: 8px;
       align-items: center;
-      margin-top: 0.4rem;
+      margin-top: 4px;
     }
     .fc-reply-submit-btn {
-      padding: 0.35rem 1rem;
-      font-size: 0.82rem;
+      padding: 6px 14px;
+      font-size: var(--text-xs, 0.78rem);
+      min-height: 34px;
     }
 
-    /* Inline Edit */
-    .fc-edit-textarea {
-      width: 100%;
-      min-height: 75px;
-      padding: 0.6rem 0.8rem;
-      border: none;
-      background: transparent;
-      color: var(--color-ink, #000);
-      font-family: inherit;
-      font-size: inherit;
-      resize: vertical;
-      box-sizing: border-box;
-    }
-    .fc-edit-textarea:focus { outline: none; }
-    .fc-edit-actions {
-      display: flex;
-      gap: 0.6rem;
-      align-items: center;
-      margin-top: 0.5rem;
-    }
-
-    /* Notification Bar */
     .fc-notify-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
-      padding: 0.6rem 1rem;
-      margin-bottom: 1.25rem;
-      background: var(--color-field, #fdfbf7);
-      border: 1.5px solid var(--nb-line, #000);
-      box-shadow: 2px 2px 0 0 var(--nb-line, #000);
-      border-radius: 6px;
-      font-size: 0.85rem;
-      color: var(--color-ink, #000);
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: var(--space-4, 16px);
+      background: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md, 8px);
+      font-size: var(--text-sm, 0.875rem);
+      color: var(--text-primary);
     }
     .fc-notify-text { flex: 1; }
     .fc-notify-btn {
-      padding: 0.3rem 0.85rem;
-      border: 1.5px solid var(--nb-line, #000);
-      border-radius: 4px;
-      background: var(--nb-main, #f6c445);
-      color: #000;
-      font-size: 0.8rem;
-      font-weight: 700;
+      padding: 6px 14px;
+      border: 1px solid var(--accent-primary);
+      border-radius: var(--radius-sm, 6px);
+      background: var(--accent-primary);
+      color: #ffffff;
+      font-size: var(--text-xs, 0.78rem);
+      font-weight: 600;
       cursor: pointer;
       font-family: inherit;
-      box-shadow: 1px 1px 0 0 var(--nb-line, #000);
     }
   `
 

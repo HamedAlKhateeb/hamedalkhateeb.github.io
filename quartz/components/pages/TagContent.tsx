@@ -43,7 +43,7 @@ export default ((opts?: Partial<TagContentOptions>) => {
       return (
         <div class="post-timeline-page tags-index-page" dir="rtl">
           <header class="post-timeline-header">
-            <h1>🏷️ الوسوم</h1>
+            <h1>الوسوم</h1>
             <p>استكشف جميع الموضوعات والوسوم في الموقع ({tags.length} وسم)</p>
           </header>
 
@@ -93,14 +93,59 @@ export default ((opts?: Partial<TagContentOptions>) => {
       const microPosts = pages.filter(isMicro)
       const articles = pages.filter((doc) => !isMicro(doc))
 
-      const getKindEmojiOrIcon = (kind?: string) => {
+      const getKindIcon = (kind?: string) => {
         const k = (kind ?? "").trim()
-        if (k === "يوتيوب" || k === "فيديو") return "🎥"
-        if (k === "كتاب" || k === "قراءة") return "📖"
-        if (k === "رابط") return "🔗"
-        if (k === "صور" || k === "صورة") return "🖼️"
-        if (k === "صوت" || k === "بودكاست") return "🎙️"
-        return "💡"
+        const svgProps = {
+          class: "inline-icon",
+          width: "14",
+          height: "14",
+          viewBox: "0 0 24 24",
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": "1.75",
+          "stroke-linecap": "round" as const,
+          "stroke-linejoin": "round" as const,
+          "aria-hidden": "true" as const,
+        }
+        if (k === "يوتيوب" || k === "فيديو") {
+          return (
+            <svg {...svgProps}>
+              <polygon points="23 7 16 12 23 17 23 7" />
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+            </svg>
+          )
+        }
+        if (k === "كتاب" || k === "قراءة") {
+          return (
+            <svg {...svgProps}>
+              <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z" />
+              <path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z" />
+            </svg>
+          )
+        }
+        if (k === "رابط") {
+          return (
+            <svg {...svgProps}>
+              <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
+            </svg>
+          )
+        }
+        if (k === "صور" || k === "صورة") {
+          return (
+            <svg {...svgProps}>
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 00-2.828 0L6 21" />
+            </svg>
+          )
+        }
+        return (
+          <svg {...svgProps}>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+        )
       }
 
       // Group articles by Month/Year
@@ -132,18 +177,7 @@ export default ((opts?: Partial<TagContentOptions>) => {
           {microPosts.length > 0 && (
             <div class="tag-micro-section" style={{ marginTop: "2rem" }}>
               {articles.length > 0 && (
-                <h2
-                  class="tag-section-heading"
-                  style={{
-                    fontSize: "1.3rem",
-                    fontWeight: 800,
-                    margin: "0 0 1.5rem 0",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                  }}
-                >
-                  <span>📍</span>
+                <h2 class="tag-section-heading">
                   <span>الشذرات ({microPosts.length})</span>
                 </h2>
               )}
@@ -176,7 +210,7 @@ export default ((opts?: Partial<TagContentOptions>) => {
                           class="timeline-month-badge timeline-shadhra-badge"
                         >
                           <span class="shadhra-date-text">{dateFormatted}</span>
-                          <span class="shadhra-kind-icon">{getKindEmojiOrIcon(kind)}</span>
+                          <span class="shadhra-kind-icon">{getKindIcon(kind)}</span>
                         </a>
                       </div>
 
@@ -235,18 +269,7 @@ export default ((opts?: Partial<TagContentOptions>) => {
               style={{ marginTop: microPosts.length > 0 ? "3.5rem" : "2rem" }}
             >
               {microPosts.length > 0 && (
-                <h2
-                  class="tag-section-heading"
-                  style={{
-                    fontSize: "1.3rem",
-                    fontWeight: 800,
-                    margin: "0 0 1.5rem 0",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                  }}
-                >
-                  <span>🖊️</span>
+                <h2 class="tag-section-heading">
                   <span>التدوينات ({articles.length})</span>
                 </h2>
               )}

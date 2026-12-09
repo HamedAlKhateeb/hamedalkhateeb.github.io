@@ -323,8 +323,10 @@ export function renderPage(
                   ))}
                 </div>
               </div>
-              <Content {...componentData} />
-              <hr />
+              <main id="main-content" class="site-main">
+                <Content {...componentData} />
+              </main>
+              <hr class="page-footer-divider" />
               <div class="page-footer">
                 {afterBody.map((BodyComponent) => (
                   <BodyComponent {...componentData} />

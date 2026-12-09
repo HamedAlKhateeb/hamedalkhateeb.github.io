@@ -1,7 +1,7 @@
 import { i18n } from "../i18n"
 import { FullSlug, getFileExtension, joinSegments, pathToRoot, simplifySlug } from "../util/path"
 import { CSSResourceToStyleElement, JSResourceToScriptElement } from "../util/resources"
-import { googleFontHref, googleFontSubsetHref } from "../util/theme"
+import { googleFontSubsetHref } from "../util/theme"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import { unescapeHTML } from "../util/escape"
 import { CustomOgImagesEmitterName } from "../plugins/emitters/ogImage"
@@ -29,16 +29,21 @@ export default (() => {
     const baseDir = fileData.slug === "404" ? path : pathToRoot(fileData.slug!)
     const iconPath = joinSegments(baseDir, "static/thumbnails/icon.png")
 
-    // Url of current page (canonical: strip trailing `/index` via simplifySlug,
-    // which keeps trailing `/` for folder indexes so Google doesn't discover
-    // `/index` or `/ar` variants that 301 to `/` or `/ar/`)
+    // Canonical URL: preserve trailing `/` for folder indexes (Cloudflare Pages 308s
+    // `/ar/articles` -> `/ar/articles/`) and percent-encode non-ASCII slugs so
+    // `<link rel="canonical">` matches `sitemap.xml` and HTTP 200 URLs identically.
+    // `/ar/index` duplicates the Arabic root `/`, so canonicalize it to `/`.
+    // 404 pages must not emit a canonical tag pointing to `/`.
     const slug = fileData.slug!
     const simplified = simplifySlug(slug)
+    const is404 = slug === "404"
+    const isDuplicateArHome = slug.toLowerCase() === "ar/index"
     let canonicalUrl: string
-    if (fileData.slug === "404" || simplified === "/") {
+    if (is404 || simplified === "/" || isDuplicateArHome) {
       canonicalUrl = origin + "/"
     } else {
-      canonicalUrl = origin + "/" + simplified.replace(/^\/+|\/+$/g, "")
+      const normalizedPath = encodeURI(simplified.replace(/^\/+/, "")).replaceAll("'", "%27")
+      canonicalUrl = `${origin}/${normalizedPath}`
     }
     const socialUrl = canonicalUrl
 
@@ -75,10 +80,83 @@ export default (() => {
     const isFolderOrIndex =
       slug === "index" || slug.endsWith("/index") || slug === "tags" || slug.startsWith("tags/")
     const ogType = isFolderOrIndex ? "website" : "article"
-    const isArabicPage = slug.toLowerCase().startsWith("ar")
+    const isArabicPage = slug === "index" || slug === "" || slug.toLowerCase().startsWith("ar")
     const ogLocale = isArabicPage ? "ar_AR" : "en_US"
     // صفحات الوسوم و404 لا تُفهرس — لا تظهر في بحث جوجل
     const isNoIndex = slug === "404" || slug === "tags" || slug.startsWith("tags/")
+
+    // Truthful JSON-LD structured data (WebSite / BlogPosting / BreadcrumbList)
+    const isHomePage =
+      slug === "index" || slug === "" || slug === "ar/index" || slug === "en/index" || slug === "en"
+    const authorName = isArabicPage ? "حامد الخطيب" : "Hamed Alkhateeb"
+    const jsonLdGraphs: Record<string, unknown>[] = []
+
+    if (isHomePage) {
+      jsonLdGraphs.push({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: cfg.pageTitle,
+        url: canonicalUrl,
+        inLanguage: isArabicPage ? "ar" : "en",
+        author: {
+          "@type": "Person",
+          name: authorName,
+          url: origin + "/",
+        },
+      })
+    } else if (ogType === "article" && !isNoIndex) {
+      const publishedIso = (fileData.dates?.published ?? fileData.dates?.created)?.toISOString()
+      const modifiedIso = (fileData.dates?.modified ?? fileData.dates?.published)?.toISOString()
+      const articleSchema: Record<string, unknown> = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: title,
+        description,
+        url: canonicalUrl,
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": canonicalUrl,
+        },
+        inLanguage: isArabicPage ? "ar" : "en",
+        author: {
+          "@type": "Person",
+          name: authorName,
+          url: origin + "/",
+        },
+        image: ogImageDefaultPath,
+      }
+      if (publishedIso) articleSchema.datePublished = publishedIso
+      if (modifiedIso) articleSchema.dateModified = modifiedIso
+      jsonLdGraphs.push(articleSchema)
+    }
+
+    if (!isHomePage && !isNoIndex) {
+      const segments = simplified.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean)
+      const breadcrumbItems: Record<string, unknown>[] = [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: isArabicPage ? "الرئيسية" : "Home",
+          item: origin + "/",
+        },
+      ]
+      let accPath = ""
+      segments.forEach((seg, idx) => {
+        accPath += "/" + seg
+        const isLast = idx === segments.length - 1
+        breadcrumbItems.push({
+          "@type": "ListItem",
+          position: idx + 2,
+          name: isLast ? title : decodeURIComponent(seg),
+          item: origin + accPath,
+        })
+      })
+      jsonLdGraphs.push({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: breadcrumbItems,
+      })
+    }
 
     return (
       <head>
@@ -99,10 +177,9 @@ export default (() => {
           <>
             <link rel="preconnect" href="https://fonts.googleapis.com" />
             <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-            <link rel="stylesheet" href={googleFontHref(cfg.theme)} />
             <link
               rel="stylesheet"
-              href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;600&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+              href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
             />
             {cfg.theme.typography.title && (
               <link rel="stylesheet" href={googleFontSubsetHref(cfg.theme, cfg.pageTitle)} />
@@ -111,8 +188,8 @@ export default (() => {
         )}
         <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossOrigin="anonymous" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="theme-color" content="#fafaf8" />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161618" />
+        <meta name="theme-color" content="#F6F7F4" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#13181A" />
 
         <meta property="og:site_name" content={cfg.pageTitle}></meta>
         <meta property="og:title" content={title} />
@@ -163,7 +240,7 @@ export default (() => {
 
         {cfg.baseUrl && (
           <>
-            <link rel="canonical" href={canonicalUrl}></link>
+            {!is404 && <link rel="canonical" href={canonicalUrl}></link>}
             <meta property="twitter:domain" content={cfg.baseUrl}></meta>
             <meta property="og:url" content={socialUrl}></meta>
             <meta property="twitter:url" content={socialUrl}></meta>
@@ -177,6 +254,13 @@ export default (() => {
           name="google-site-verification"
           content="RvjcbTmq75nTxaiEgp-3J8I6NuH6KvkhxUsITh_zUSU"
         />
+        {jsonLdGraphs.map((schema, idx) => (
+          <script
+            key={idx}
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+          />
+        ))}
         <script
           src={joinSegments(baseDir, "static/math-canvas.js")}
           defer

@@ -7,7 +7,12 @@ import { classNames } from "../util/lang"
 
 const Darkmode: QuartzComponent = ({ displayClass, cfg }: QuartzComponentProps) => {
   return (
-    <button class={classNames(displayClass, "darkmode")}>
+    <button
+      class={classNames(displayClass, "darkmode")}
+      type="button"
+      aria-label={i18n(cfg.locale).components.themeToggle.darkMode}
+      title={i18n(cfg.locale).components.themeToggle.darkMode}
+    >
       <svg
         xmlns="http://www.w3.org/2000/svg"
         xmlnsXlink="http://www.w3.org/1999/xlink"

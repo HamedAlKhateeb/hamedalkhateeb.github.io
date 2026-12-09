@@ -1,0 +1,263 @@
+/* ==========================================================================
+   Editorial Design System — Centralized Design Tokens
+   Swiss / International Typographic Style + Modern Editorial + M3 States
+   Single source of truth for colors, typography, spacing, radii, elevation,
+   and shared component geometry across Light, Dark, and Sepia themes.
+   ========================================================================== */
+
+:root {
+  /* ── 1. Core Palette (Light — Editorial Paper) ── */
+  --bg-canvas: #f6f7f4;
+  --bg-surface: #ffffff;
+  --bg-muted: #edf2ef;
+  --bg-hover: #e5ece8;
+  --bg-active: #dce6e1;
+
+  --text-primary: #25343a;
+  --text-secondary: #5a696f; /* >= 5.2:1 on #FFFFFF & #F6F7F4, >= 4.7:1 on #EDF2EF */
+  --text-tertiary: #65747a;
+
+  --accent-primary: #168c83;
+  --accent-primary-text: #116e67; /* >= 5.7:1 on #FFFFFF, >= 5.3:1 on #F6F7F4 */
+  --accent-primary-hover: #0e5a54;
+  --accent-primary-subtle: rgba(22, 140, 131, 0.09);
+  --accent-primary-border: rgba(22, 140, 131, 0.28);
+
+  --accent-secondary: #d98b43;
+  --accent-secondary-text: #9a5b1e; /* >= 4.8:1 on #FFFFFF */
+  --accent-secondary-subtle: rgba(217, 139, 67, 0.11);
+  --accent-secondary-border: rgba(217, 139, 67, 0.32);
+
+  --border-subtle: #e1e7e4;
+  --border-strong: #c5d0cb;
+  --border-divider: #e8eeeb;
+
+  /* ── Semantic States ── */
+  --state-success: #168c83;
+  --state-success-bg: rgba(22, 140, 131, 0.09);
+  --state-warning: #b36b22;
+  --state-warning-bg: rgba(217, 139, 67, 0.12);
+  --state-error: #b83b3b;
+  --state-error-bg: rgba(184, 59, 59, 0.09);
+  --state-info: #286688;
+  --state-info-bg: rgba(40, 102, 136, 0.09);
+
+  /* ── Focus & Selection ── */
+  --focus-ring-color: rgba(22, 140, 131, 0.32);
+  --focus-ring: 0 0 0 3px var(--focus-ring-color);
+
+  /* ── 2. Typography ── */
+  --font-arabic: "Amiri", Georgia, "Times New Roman", serif;
+  --font-arabic-display: "Noto Sans Arabic", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-arabic-ui: "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-poetry: "Aref Ruqaa", "Amiri", serif;
+  --font-english: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Modular Type Scale */
+  --text-xs: 0.78rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.65rem;
+  --text-3xl: clamp(1.75rem, 3.2vw, 2.35rem);
+
+  /* User-configurable Reading Preferences */
+  --main-font-size: 19px;
+  --main-line-height: 1.85;
+  --reading-width: 880px;
+  --content-width: 880px;
+
+  /* ── 3. Spacing Scale (4px base) ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ── 4. Geometry, Radii & Elevation ── */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --shadow-xs: 0 1px 2px rgba(37, 52, 58, 0.04);
+  --shadow-sm: 0 2px 8px rgba(37, 52, 58, 0.05), 0 1px 2px rgba(37, 52, 58, 0.03);
+  --shadow-md: 0 8px 24px rgba(37, 52, 58, 0.08), 0 2px 6px rgba(37, 52, 58, 0.04);
+  --shadow-lg: 0 16px 40px rgba(37, 52, 58, 0.12), 0 4px 12px rgba(37, 52, 58, 0.06);
+
+  /* Shared Icon Control Geometry (Strict 1:1 Aspect Ratio) */
+  --icon-btn-size: 40px;
+  --icon-size-sm: 16px;
+  --icon-size-md: 18px;
+  --icon-size-lg: 20px;
+
+  /* Transitions */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 140ms;
+  --duration-normal: 200ms;
+
+  /* ── 5. Legacy / Quartz Compatibility Aliases ── */
+  --site-bg: var(--bg-canvas);
+  --container-bg: var(--bg-surface);
+  --container-border: 1px solid var(--border-subtle);
+  --container-shadow: var(--shadow-xs);
+
+  --color-surface: var(--bg-canvas);
+  --color-surface-elevated: var(--bg-surface);
+  --color-field: var(--bg-muted);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+  --border-radius: var(--radius-md);
+
+  /* Quartz core tokens mapped to Editorial palette */
+  --light: var(--bg-canvas);
+  --lightgray: var(--border-subtle);
+  --gray: var(--text-secondary);
+  --darkgray: var(--text-primary);
+  --dark: var(--text-primary);
+  --secondary: var(--accent-primary-text);
+  --tertiary: var(--accent-secondary-text);
+  --highlight: var(--accent-primary-subtle);
+  --textHighlight: rgba(217, 139, 67, 0.25);
+
+  color-scheme: light;
+}
+
+/* ── Dark Theme (Deep Slate Charcoal — Harmonized with Teal & Ochre) ── */
+:root[saved-theme="dark"],
+[saved-theme="dark"] {
+  --bg-canvas: #13181a;
+  --bg-surface: #1a2124;
+  --bg-muted: #222b2f;
+  --bg-hover: #2a353a;
+  --bg-active: #323f45;
+
+  --text-primary: #edf1ef;
+  --text-secondary: #a2b0b5;
+  --text-tertiary: #8d9ca2;
+
+  --accent-primary: #2ab5aa;
+  --accent-primary-text: #45c7bc;
+  --accent-primary-hover: #67d6cd;
+  --accent-primary-subtle: rgba(42, 181, 170, 0.14);
+  --accent-primary-border: rgba(42, 181, 170, 0.34);
+
+  --accent-secondary: #e29d5b;
+  --accent-secondary-text: #ebb179;
+  --accent-secondary-subtle: rgba(226, 157, 91, 0.14);
+  --accent-secondary-border: rgba(226, 157, 91, 0.34);
+
+  --border-subtle: #2a3439;
+  --border-strong: #3b484f;
+  --border-divider: #242d31;
+
+  --state-success: #3cc4b9;
+  --state-success-bg: rgba(42, 181, 170, 0.14);
+  --state-warning: #ebb179;
+  --state-warning-bg: rgba(226, 157, 91, 0.14);
+  --state-error: #e06c6c;
+  --state-error-bg: rgba(224, 108, 108, 0.14);
+  --state-info: #6ab0d6;
+  --state-info-bg: rgba(106, 176, 214, 0.14);
+
+  --focus-ring-color: rgba(69, 199, 188, 0.36);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.52);
+
+  --site-bg: var(--bg-canvas);
+  --container-bg: var(--bg-surface);
+  --container-border: 1px solid var(--border-subtle);
+  --container-shadow: var(--shadow-xs);
+
+  --color-surface: var(--bg-canvas);
+  --color-surface-elevated: var(--bg-surface);
+  --color-field: var(--bg-muted);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+
+  --light: var(--bg-canvas);
+  --lightgray: var(--border-subtle);
+  --gray: var(--text-secondary);
+  --darkgray: var(--text-primary);
+  --dark: var(--text-primary);
+  --secondary: var(--accent-primary-text);
+  --tertiary: var(--accent-secondary-text);
+  --highlight: var(--accent-primary-subtle);
+  --textHighlight: rgba(226, 157, 91, 0.28);
+
+  color-scheme: dark;
+}
+
+/* ── Sepia Theme (Warm Reading Paper) ── */
+:root[saved-theme="sepia"],
+[saved-theme="sepia"] {
+  --bg-canvas: #f4efe4;
+  --bg-surface: #faf6ee;
+  --bg-muted: #eae2d2;
+  --bg-hover: #e1d7c3;
+  --bg-active: #d7cbb3;
+
+  --text-primary: #2b251e;
+  --text-secondary: #625749;
+  --text-tertiary: #756858;
+
+  --accent-primary: #167870;
+  --accent-primary-text: #12625b;
+  --accent-primary-hover: #0d4e48;
+  --accent-primary-subtle: rgba(22, 120, 112, 0.1);
+  --accent-primary-border: rgba(22, 120, 112, 0.28);
+
+  --accent-secondary: #b8702c;
+  --accent-secondary-text: #8c5119;
+  --accent-secondary-subtle: rgba(184, 112, 44, 0.12);
+  --accent-secondary-border: rgba(184, 112, 44, 0.32);
+
+  --border-subtle: #dcd2bf;
+  --border-strong: #c5b8a0;
+  --border-divider: #e4dccb;
+
+  --site-bg: var(--bg-canvas);
+  --container-bg: var(--bg-surface);
+  --container-border: 1px solid var(--border-subtle);
+  --container-shadow: var(--shadow-xs);
+
+  --color-surface: var(--bg-canvas);
+  --color-surface-elevated: var(--bg-surface);
+  --color-field: var(--bg-muted);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+
+  --light: var(--bg-canvas);
+  --lightgray: var(--border-subtle);
+  --gray: var(--text-secondary);
+  --darkgray: var(--text-primary);
+  --dark: var(--text-primary);
+  --secondary: var(--accent-primary-text);
+  --tertiary: var(--accent-secondary-text);
+  --highlight: var(--accent-primary-subtle);
+  --textHighlight: rgba(184, 112, 44, 0.25);
+
+  color-scheme: light;
+}
+
+/* ── Reduced Motion Support (WCAG 2.2 AA) ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

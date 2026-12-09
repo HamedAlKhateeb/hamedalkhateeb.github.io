@@ -44,12 +44,28 @@ const defaultOptions: Options = {
 
 function generateSiteMap(cfg: GlobalConfiguration, idx: ContentIndexMap): string {
   const base = cfg.baseUrl ?? ""
+  const allSlugs = Array.from(idx.keys())
   const createURLEntry = (slug: SimpleSlug, content: ContentDetails): string => `  <url>
     <loc>https://${escapeHTML(joinSegments(base, encodeURI(slug).replaceAll("'", "%27")))}</loc>
     ${content.date ? `<lastmod>${content.date.toISOString()}</lastmod>` : ""}
   </url>`
   const urls = Array.from(idx)
-    .filter(([slug]) => !slug.endsWith(".en"))
+    .filter(([slug, content]) => {
+      if (slug.endsWith(".en")) return false
+      // Exclude duplicate Arabic home (/ar/index canonicalizes to /)
+      if (slug.toLowerCase() === "ar/index") return false
+      // Exclude empty 0-post folder indexes with no substantive body text
+      // (they automatically re-enter the sitemap as soon as a post is published inside them)
+      if (slug.endsWith("/index") && slug !== "index" && slug.toLowerCase() !== "en/index") {
+        const folderPrefix = slug.slice(0, -"/index".length).toLowerCase() + "/"
+        const hasChildContent = allSlugs.some(
+          (s) => s.toLowerCase().startsWith(folderPrefix) && !s.toLowerCase().endsWith("/index"),
+        )
+        const hasSubstantiveBody = (content.content ?? "").trim().length >= 80
+        if (!hasChildContent && !hasSubstantiveBody) return false
+      }
+      return true
+    })
     .map(([slug, content]) => createURLEntry(simplifySlug(slug), content))
     .join("\n")
   return `<?xml version="1.0" encoding="UTF-8"?>

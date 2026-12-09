@@ -4,7 +4,7 @@ import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } fro
 import { resolveRelative, FullSlug } from "../../util/path"
 import { visit } from "unist-util-visit"
 import { Root } from "hast"
-import { Date as DateComponent, getDate } from "../Date"
+import { getDate } from "../Date"
 import readingTime from "reading-time"
 
 const Content: QuartzComponent = ({ fileData, tree, allFiles, cfg }: QuartzComponentProps) => {
@@ -44,7 +44,7 @@ const Content: QuartzComponent = ({ fileData, tree, allFiles, cfg }: QuartzCompo
   // Complete AR/EN separation: English snippets live under en/micro with LTR English UI
   const isEnMicro = slug.startsWith("en/micro")
   const microIsRtl = !isEnMicro
-  const microHomeSlug = (isEnMicro ? "en/micro" : "ar/micro") as FullSlug
+  const microHomeSlug = (isEnMicro ? "en/micro/index" : "ar/micro/index") as FullSlug
   const microDefaultKind = isEnMicro ? "Snippet" : "خواطر"
 
   const isArticlesIndex =
@@ -53,51 +53,71 @@ const Content: QuartzComponent = ({ fileData, tree, allFiles, cfg }: QuartzCompo
     slug === "post" ||
     slug === "post/index"
 
-  // ── Helper for Kind Icons ──
+  // ── Helper for Kind SVG Icons ──
   const getKindIcon = (kind?: string) => {
-    switch ((kind ?? "").trim()) {
-      case "كتاب":
-        return (
-          <svg class="inline-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/>
-          </svg>
-        )
-      case "رابط":
-        return (
-          <svg class="inline-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
-          </svg>
-        )
-      case "يوتيوب":
-        return (
-          <svg class="inline-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2.5 17a24.12 24.12 0 010-10 2 2 0 011.4-1.4 49.56 49.56 0 0116.2 0A2 2 0 0121.5 7a24.12 24.12 0 010 10 2 2 0 01-1.4 1.4 49.55 49.55 0 01-16.2 0A2 2 0 012.5 17"/><path d="m10 15 5-3-5-3z"/>
-          </svg>
-        )
-      case "صور":
-        return (
-          <svg class="inline-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 00-2.828 0L6 21"/>
-          </svg>
-        )
-      default:
-        return (
-          <svg class="inline-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2A7 7 0 008 14.7V17h8v-2.3A7 7 0 0012 2z"/>
-          </svg>
-        )
-    }
-  }
-
-  // ── Helper for Kind Emojis / Icons ──
-  const getKindEmojiOrIcon = (kind?: string) => {
     const k = (kind ?? "").trim()
-    if (k === "يوتيوب" || k === "فيديو") return "🎥"
-    if (k === "كتاب" || k === "قراءة") return "📖"
-    if (k === "رابط") return "🔗"
-    if (k === "صور" || k === "صورة") return "🖼️"
-    if (k === "صوت" || k === "بودكاست") return "🎙️"
-    return "💡"
+    const svgProps = {
+      class: "inline-icon",
+      width: "14",
+      height: "14",
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "1.75",
+      "stroke-linecap": "round" as const,
+      "stroke-linejoin": "round" as const,
+      "aria-hidden": "true" as const,
+    }
+    if (k === "كتاب" || k === "قراءة") {
+      return (
+        <svg {...svgProps}>
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z" />
+          <path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z" />
+        </svg>
+      )
+    }
+    if (k === "رابط") {
+      return (
+        <svg {...svgProps}>
+          <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
+        </svg>
+      )
+    }
+    if (k === "يوتيوب" || k === "فيديو") {
+      return (
+        <svg {...svgProps}>
+          <polygon points="23 7 16 12 23 17 23 7" />
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+        </svg>
+      )
+    }
+    if (k === "صور" || k === "صورة") {
+      return (
+        <svg {...svgProps}>
+          <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+          <circle cx="9" cy="9" r="2" />
+          <path d="m21 15-3.086-3.086a2 2 0 00-2.828 0L6 21" />
+        </svg>
+      )
+    }
+    if (k === "صوت" || k === "بودكاست") {
+      return (
+        <svg {...svgProps}>
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          <line x1="12" y1="19" x2="12" y2="22" />
+        </svg>
+      )
+    }
+    return (
+      <svg {...svgProps}>
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <line x1="16" y1="13" x2="8" y2="13" />
+        <line x1="16" y1="17" x2="8" y2="17" />
+      </svg>
+    )
   }
 
   // ══════════════════════════════════════════════════════════════
@@ -129,7 +149,7 @@ const Content: QuartzComponent = ({ fileData, tree, allFiles, cfg }: QuartzCompo
     return (
       <div class="post-timeline-page shadhra-timeline-page" dir={microIsRtl ? "rtl" : "ltr"}>
         <header class="post-timeline-header">
-          <h1>{isEnMicro ? "📍 Snippets" : "📍 شذرات"}</h1>
+          <h1>{isEnMicro ? "Snippets" : "شذرات"}</h1>
           <p>
             {isEnMicro
               ? `Links, captures and reflections that caught my attention ${microCountLabel}`
@@ -140,9 +160,8 @@ const Content: QuartzComponent = ({ fileData, tree, allFiles, cfg }: QuartzCompo
         <nav
           class="topic-filter"
           aria-label={isEnMicro ? "Filter by topic" : "التصفية حسب الموضوع"}
-          style={{ marginBottom: "2.5rem" }}
         >
-          <button class="topic-chip active" data-kind="all">
+          <button type="button" class="topic-chip active" data-kind="all">
             {isEnMicro ? `All snippets (${microPosts.length})` : `كل الشذرات (${microPosts.length})`}
           </button>
           {kinds.map((k) => {
@@ -150,10 +169,10 @@ const Content: QuartzComponent = ({ fileData, tree, allFiles, cfg }: QuartzCompo
               (p) => ((p.frontmatter?.kind as string) || microDefaultKind) === k,
             ).length
             return (
-              <button class="topic-chip" data-kind={k} key={k}>
-                <span>{getKindEmojiOrIcon(k)}</span>
+              <button type="button" class="topic-chip" data-kind={k} key={k}>
+                <span class="chip-icon">{getKindIcon(k)}</span>
                 <span>{k}</span>
-                <span>({count})</span>
+                <span class="chip-count">({count})</span>
               </button>
             )
           })}
@@ -187,7 +206,7 @@ const Content: QuartzComponent = ({ fileData, tree, allFiles, cfg }: QuartzCompo
                     class="timeline-month-badge timeline-shadhra-badge"
                   >
                     <span class="shadhra-date-text">{dateFormatted}</span>
-                    <span class="shadhra-kind-icon">{getKindEmojiOrIcon(kind)}</span>
+                    <span class="shadhra-kind-icon">{getKindIcon(kind)}</span>
                   </a>
                 </div>
 
@@ -284,7 +303,7 @@ const Content: QuartzComponent = ({ fileData, tree, allFiles, cfg }: QuartzCompo
             <div class="timeline-badge-wrap">
               <div class="timeline-month-badge timeline-shadhra-badge">
                 <span class="shadhra-date-text">{dateFormatted}</span>
-                <span class="shadhra-kind-icon">{getKindEmojiOrIcon(kind)}</span>
+                <span class="shadhra-kind-icon">{getKindIcon(kind)}</span>
               </div>
             </div>
 
@@ -634,28 +653,19 @@ const Content: QuartzComponent = ({ fileData, tree, allFiles, cfg }: QuartzCompo
               {minutesStr && <span>{minutesStr}</span>}
             </div>
             {cover && (
-              <div class="post-cover-wrapper" style={{ marginTop: "1.5rem", marginBottom: "1rem" }}>
+              <div class="post-cover-wrapper">
                 <img
                   src={cover}
                   alt={title}
                   class="article-cover"
                   loading="eager"
-                  style={{
-                    width: "100%",
-                    maxHeight: "450px",
-                    objectFit: "cover",
-                    borderRadius: "8px",
-                    border: "2px solid var(--nb-line, #000)",
-                    boxShadow: "3px 3px 0 0 var(--nb-line, #000)",
-                    display: "block",
-                  }}
                 />
               </div>
             )}
           </div>
           <div class="post-content">{content}</div>
           {tags.length > 0 && (
-            <div class="post-single-tags tags-grid" style={{ marginTop: "2rem", paddingTop: "1rem", borderTop: "1px dashed var(--nb-line)" }}>
+            <div class="post-single-tags tags-grid">
               {tags.map((t) => (
                 <a href={resolveRelative(fileData.slug!, `tags/${t}` as FullSlug)} class="tag-item">
                   #{t}
