@@ -153,6 +153,14 @@ export const AldiwanIndexView = ({
                 <span>{poems.length} قصيدة</span>
               </div>
             </div>
+            <a
+              href="https://www.aldiwan.net/user/hsmefhgmailcom"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="aldiwan-external-btn"
+            >
+              صفحتي على الديوان ↗
+            </a>
           </div>
           <p class="aldiwan-poet-bio">
             مهندس مصري يهوى الشعر ويحب البلاغة، وهنا ديوان يجمع قصائدي العمودية وتأملاتي الشعرية باللغة العربية الفصحى.
