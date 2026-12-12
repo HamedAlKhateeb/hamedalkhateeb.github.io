@@ -1,6 +1,7 @@
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import { resolveRelative } from "../util/path"
 import { getDate } from "./Date"
+import { sortPoemsNewestFirst } from "./DiwanViews"
 
 const SectionIcon = ({ name }: { name: "note" | "pen" | "feather" | "tag" | "book" | "link" | "video" | "image" }) => {
   const props = {
@@ -123,18 +124,12 @@ export default (() => {
       })
 
     // 3. Poems (شعر)
-    const arabicPoems = allFiles
-      .filter(
+    const arabicPoems = sortPoemsNewestFirst(
+      allFiles.filter(
         (page) =>
           page.slug && page.slug.startsWith("ar/poetry/") && !page.slug.endsWith("/index"),
-      )
-      .sort((a, b) => {
-        const aDate =
-          getDate(cfg, a) ?? a.dates?.created ?? a.dates?.published ?? new globalThis.Date("1970-01-01")
-        const bDate =
-          getDate(cfg, b) ?? b.dates?.created ?? b.dates?.published ?? new globalThis.Date("1970-01-01")
-        return bDate.getTime() - aDate.getTime()
-      })
+      ),
+    )
 
     const latestArticles = arabicArticles.slice(0, 10)
     const latestMicro = arabicMicro.slice(0, 8)

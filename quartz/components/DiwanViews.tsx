@@ -46,20 +46,61 @@ export function formatVerseCountAr(count: number): string {
   return `${count} بيتًا`
 }
 
-export function getPoemDateTimestamp(poem: QuartzPluginData): number {
+export function getPoemExplicitDateTimestamp(poem: QuartzPluginData): number | null {
   const fmDate = poem.frontmatter?.date ?? poem.frontmatter?.published ?? poem.frontmatter?.created
   if (fmDate) {
     const parsed = new globalThis.Date(String(fmDate)).getTime()
     if (!Number.isNaN(parsed)) return parsed
   }
+  return null
+}
+
+export function getPoemDateTimestamp(poem: QuartzPluginData): number {
+  const explicit = getPoemExplicitDateTimestamp(poem)
+  if (explicit !== null) return explicit
   const d = poem.dates?.published ?? poem.dates?.created ?? poem.dates?.modified
   return d ? d.getTime() : 0
 }
 
+function getPoemNumericPrefix(slug?: string): number {
+  const base = (slug ?? "").split("/").pop() ?? ""
+  const match = base.match(/^(\d+)_/)
+  return match ? parseInt(match[1], 10) : Number.MAX_SAFE_INTEGER
+}
+
+export function formatPoemDateAr(poem: QuartzPluginData): string {
+  const explicit = getPoemExplicitDateTimestamp(poem)
+  if (explicit === null) return ""
+  try {
+    return new Intl.DateTimeFormat("ar-EG", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    }).format(new globalThis.Date(explicit))
+  } catch {
+    return String(poem.frontmatter?.date ?? "")
+  }
+}
+
 export function sortPoemsNewestFirst(poems: QuartzPluginData[]): QuartzPluginData[] {
   return [...poems].sort((a, b) => {
+    const aExplicit = getPoemExplicitDateTimestamp(a)
+    const bExplicit = getPoemExplicitDateTimestamp(b)
+
+    // Poems with explicit frontmatter dates always sort chronologically above undated ones
+    if (aExplicit !== null && bExplicit !== null) {
+      if (bExplicit !== aExplicit) return bExplicit - aExplicit
+    } else if (aExplicit !== null) {
+      return -1
+    } else if (bExplicit !== null) {
+      return 1
+    }
+
+    // Fallback for undated poems: compare git/file date, then numeric prefix descending
     const diff = getPoemDateTimestamp(b) - getPoemDateTimestamp(a)
     if (diff !== 0) return diff
+    const numDiff = getPoemNumericPrefix(b.slug) - getPoemNumericPrefix(a.slug)
+    if (numDiff !== 0) return numDiff
     return (a.slug ?? "").localeCompare(b.slug ?? "")
   })
 }
@@ -141,6 +182,14 @@ export const AldiwanIndexView = ({
                   <span class="aldiwan-chip-count">({count})</span>
                 </button>
               ))}
+              <button
+                type="button"
+                class="aldiwan-filter-chip aldiwan-sort-toggle"
+                data-diwan-sort="desc"
+                title="تبديل الترتيب الزمني للقصائد"
+              >
+                <span class="aldiwan-sort-label">الأحدث أولاً ↓</span>
+              </button>
             </nav>
           )}
         </div>
@@ -157,12 +206,15 @@ export const AldiwanIndexView = ({
           const topic = ((poem.frontmatter?.topic as string) || "").trim()
           const meter = ((poem.frontmatter?.meter as string) || "").trim()
           const rhyme = ((poem.frontmatter?.rhyme as string) || "").trim()
+          const dateLabel = formatPoemDateAr(poem)
+          const dateTs = getPoemExplicitDateTimestamp(poem) ?? 0
           const fallbackExcerpt = poem.description || poem.text?.split("\n")[0]?.slice(0, 90) || ""
 
           return (
             <article
               class="aldiwan-poem-row"
               data-diwan-topic={topic || "غير مصنف"}
+              data-diwan-date={String(dateTs)}
               key={poem.slug}
             >
               <div class="aldiwan-poem-copy">
@@ -187,6 +239,7 @@ export const AldiwanIndexView = ({
 
               <div class="aldiwan-poem-side">
                 <div class="aldiwan-row-meta">
+                  {dateLabel && <span class="aldiwan-meta-item aldiwan-meta-date">{dateLabel}</span>}
                   {verseCount > 0 && (
                     <span class="aldiwan-meta-count">{formatVerseCountAr(verseCount)}</span>
                   )}
@@ -438,7 +491,7 @@ export const aldiwanClientScript = `
 
   function initAldiwanUI() {
     // 1. Diwan Index Topic Filters
-    const filterChips = document.querySelectorAll(".aldiwan-filter-chip");
+    const filterChips = document.querySelectorAll(".aldiwan-filter-chip[data-diwan-topic]");
     if (filterChips.length) {
       filterChips.forEach((chip) => {
         if (chip.dataset.bound === "1") return;
@@ -456,6 +509,25 @@ export const aldiwanClientScript = `
             }
           });
         });
+      });
+    }
+
+    // 1b. Chronological Sort Toggle (الأحدث أولاً / الأقدم أولاً)
+    const sortBtn = document.querySelector(".aldiwan-sort-toggle");
+    if (sortBtn && sortBtn.dataset.bound !== "1") {
+      sortBtn.dataset.bound = "1";
+      sortBtn.addEventListener("click", () => {
+        const feed = document.querySelector(".aldiwan-poems-feed");
+        if (!feed) return;
+        const currentDir = sortBtn.getAttribute("data-diwan-sort") || "desc";
+        const nextDir = currentDir === "desc" ? "asc" : "desc";
+        sortBtn.setAttribute("data-diwan-sort", nextDir);
+        const label = sortBtn.querySelector(".aldiwan-sort-label");
+        if (label) {
+          label.textContent = nextDir === "desc" ? "الأحدث أولاً ↓" : "الأقدم أولاً ↑";
+        }
+        const rows = Array.from(feed.querySelectorAll(".aldiwan-poem-row"));
+        rows.reverse().forEach((row) => feed.appendChild(row));
       });
     }
 

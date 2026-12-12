@@ -338,40 +338,72 @@ export default ((opts: Options) => {
       border-radius: var(--radius-xs, 4px);
       cursor: pointer;
       padding: 4px 8px;
+      min-width: 30px;
+      min-height: 28px;
       color: var(--text-primary);
       font-size: var(--text-sm, 0.875rem);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background-color var(--duration-fast), border-color var(--duration-fast);
+      transition: background-color var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
     }
     .fc-toolbar-tools button:hover {
       background: var(--bg-surface);
       border-color: var(--border-subtle);
     }
-    .fc-toolbar-modes {
-      display: flex;
-      gap: 4px;
-      align-items: center;
+    .fc-toolbar-tools button.is-active {
+      background: var(--accent-primary-subtle);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary-text);
     }
-    .fc-mode-btn {
-      display: inline-flex;
+
+    .fc-link-bar {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border: 1px solid var(--border-subtle) !important;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--bg-muted);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .fc-link-input {
+      flex: 1 1 140px;
+      min-width: 0;
+      padding: 5px 10px;
+      min-height: 32px;
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-xs, 4px);
       background: var(--bg-surface);
-      color: var(--text-secondary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: var(--text-xs, 0.8rem);
+      box-sizing: border-box;
+    }
+    .fc-link-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+    .fc-link-apply-btn {
+      padding: 5px 12px;
+      min-height: 32px;
+      border: 1px solid var(--accent-primary);
+      border-radius: var(--radius-xs, 4px);
+      background: var(--accent-primary);
+      color: #ffffff;
+      font-family: inherit;
       font-size: var(--text-xs, 0.78rem);
       font-weight: 600;
       cursor: pointer;
-      font-family: inherit;
     }
-    .fc-mode-btn.active {
-      background: var(--accent-primary-subtle) !important;
-      border-color: var(--accent-primary) !important;
-      color: var(--accent-primary-text) !important;
+    .fc-link-cancel-btn {
+      padding: 4px 8px;
+      min-height: 32px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xs, 4px);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: var(--text-xs, 0.78rem);
     }
 
     .fc-editor-body {
@@ -379,30 +411,51 @@ export default ((opts: Options) => {
       width: 100%;
       min-height: 96px;
     }
-    .fc-textarea {
+    .fc-editor-surface {
       width: 100%;
       min-height: 96px;
+      max-height: 360px;
+      overflow-y: auto;
       padding: var(--space-3, 12px) var(--space-4, 16px);
       border: none;
       background: transparent;
       color: var(--text-primary);
       font-family: inherit;
       font-size: 0.95rem;
-      line-height: 1.65;
-      resize: vertical;
+      line-height: 1.7;
       box-sizing: border-box;
+      outline: none;
+      white-space: pre-wrap;
+      word-break: break-word;
+      cursor: text;
+    }
+    .fc-editor-surface:empty::before {
+      content: attr(data-placeholder);
+      color: var(--text-secondary);
+      opacity: 0.75;
+      pointer-events: none;
       display: block;
     }
-    .fc-textarea:focus { outline: none; }
-    .fc-live-preview {
-      min-height: 96px;
-      padding: var(--space-3, 12px) var(--space-4, 16px);
-      background: var(--bg-surface);
+    .fc-editor-surface h3,
+    .fc-comment-text h3 {
+      margin: 0.35rem 0 0.4rem 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.45;
       color: var(--text-primary);
-      line-height: 1.65;
-      font-size: 0.95rem;
-      box-sizing: border-box;
-      cursor: text;
+    }
+    .fc-editor-surface h3:first-child,
+    .fc-comment-text h3:first-child {
+      margin-top: 0;
+    }
+    .fc-editor-surface del,
+    .fc-comment-text del {
+      opacity: 0.75;
+    }
+    .fc-editor-surface.fc-reply-surface,
+    .fc-editor-surface.fc-edit-surface {
+      min-height: 76px;
+      font-size: 0.92rem;
     }
 
     .fc-submit-btn {

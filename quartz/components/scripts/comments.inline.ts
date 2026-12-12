@@ -24,11 +24,9 @@ document.addEventListener("nav", async () => {
       heading: "عنوان (Heading)",
       code: "كود (Code)",
       link: "رابط (Link)",
-      linkText: "النص هنا",
-      linkUrl: "الرابط_هنا",
-      livePreview: "معاينة مباشرة",
-      writeMode: "تحرير",
-      previewEmpty: "لا يوجد نص للمعاينة بعد.",
+      linkTextPh: "نص الرابط",
+      linkUrlPh: "https://example.com",
+      insertLink: "إدراج",
       shareTitle: "شارك المقال",
       commentsTitle: "التعليقات",
       tabGuest: "✍️ كزائر",
@@ -97,11 +95,9 @@ document.addEventListener("nav", async () => {
       heading: "Heading",
       code: "Code",
       link: "Link",
-      linkText: "text here",
-      linkUrl: "url_here",
-      livePreview: "Live Preview",
-      writeMode: "Edit",
-      previewEmpty: "No text to preview yet.",
+      linkTextPh: "Link text",
+      linkUrlPh: "https://example.com",
+      insertLink: "Insert",
       shareTitle: "Share this article",
       commentsTitle: "Comments",
       tabGuest: "✍️ As guest",
@@ -213,17 +209,19 @@ document.addEventListener("nav", async () => {
   const toolbarHTML = `
     <div class="fc-toolbar">
       <div class="fc-toolbar-tools">
-        <button type="button" data-md="**" title="${T.bold}"><b>B</b></button>
-        <button type="button" data-md="*" title="${T.italic}"><i>I</i></button>
-        <button type="button" data-md="~~" title="${T.strike}"><strike>S</strike></button>
-        <button type="button" data-md="## " title="${T.heading}"><b>H</b></button>
-        <button type="button" data-md="\`" title="${T.code}"><code>&lt;/&gt;</code></button>
-        <button type="button" data-md="[]()" title="${T.link}">🔗</button>
+        <button type="button" data-fmt="bold" title="${T.bold}"><b>B</b></button>
+        <button type="button" data-fmt="italic" title="${T.italic}"><i>I</i></button>
+        <button type="button" data-fmt="strike" title="${T.strike}"><strike>S</strike></button>
+        <button type="button" data-fmt="heading" title="${T.heading}"><b>H</b></button>
+        <button type="button" data-fmt="code" title="${T.code}"><code>&lt;/&gt;</code></button>
+        <button type="button" data-fmt="link" title="${T.link}">🔗</button>
       </div>
-      <div class="fc-toolbar-modes">
-        <button type="button" class="fc-mode-btn fc-btn-write active" title="${T.writeMode}">✍️ ${T.writeMode}</button>
-        <button type="button" class="fc-mode-btn fc-btn-preview" title="${T.livePreview}">👁️ ${T.livePreview}</button>
-      </div>
+    </div>
+    <div class="fc-link-bar" style="display:none;">
+      <input type="text" class="fc-link-input fc-link-text-input" placeholder="${T.linkTextPh}" />
+      <input type="url" class="fc-link-input fc-link-url-input" placeholder="${T.linkUrlPh}" />
+      <button type="button" class="fc-link-apply-btn">${T.insertLink}</button>
+      <button type="button" class="fc-link-cancel-btn" title="${T.cancel}">✕</button>
     </div>
   `
 
@@ -287,8 +285,7 @@ document.addEventListener("nav", async () => {
       <div class="fc-editor-wrap">
         ${toolbarHTML}
         <div class="fc-editor-body">
-          <textarea id="fc-textarea" class="fc-textarea" placeholder="${T.commentPh}"></textarea>
-          <div class="fc-live-preview fc-comment-text" style="display:none;"></div>
+          <div id="fc-textarea" class="fc-editor-surface fc-comment-text" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="${T.commentPh}"></div>
         </div>
       </div>
       <button type="button" id="fc-submit-btn" class="fc-submit-btn">${T.submitComment}</button>
@@ -310,8 +307,7 @@ document.addEventListener("nav", async () => {
       <div class="fc-editor-wrap">
         ${toolbarHTML}
         <div class="fc-editor-body">
-          <textarea id="fc-guest-textarea" class="fc-textarea" placeholder="${T.commentPh}"></textarea>
-          <div class="fc-live-preview fc-comment-text" style="display:none;"></div>
+          <div id="fc-guest-textarea" class="fc-editor-surface fc-comment-text" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="${T.commentPh}"></div>
         </div>
       </div>
       <button type="button" id="fc-guest-submit-btn" class="fc-submit-btn">${T.submitComment}</button>
@@ -326,9 +322,9 @@ document.addEventListener("nav", async () => {
   const googleLoginArea = document.getElementById("fc-google-login-area")!
   const composeSection = document.getElementById("fc-compose-section")!
   const guestCompose = document.getElementById("fc-guest-compose")!
-  const textarea = document.getElementById("fc-textarea") as HTMLTextAreaElement
+  const textarea = document.getElementById("fc-textarea") as HTMLElement
   const submitBtn = document.getElementById("fc-submit-btn") as HTMLButtonElement
-  const guestTextarea = document.getElementById("fc-guest-textarea") as HTMLTextAreaElement
+  const guestTextarea = document.getElementById("fc-guest-textarea") as HTMLElement
   const guestSubmitBtn = document.getElementById("fc-guest-submit-btn") as HTMLButtonElement
   const guestNameInput = document.getElementById("fc-guest-name") as HTMLInputElement
   const guestEmailInput = document.getElementById("fc-guest-email") as HTMLInputElement
@@ -381,87 +377,10 @@ document.addEventListener("nav", async () => {
   tabGuestBtn.addEventListener("click", applyGuestTab)
   // tabGoogleBtn click is bound inside Firebase block (needs signInWithPopup)
 
-  // ── Helpers ────────────────────────────────────────────────────────────
-  const bindToolbar = (wrap: HTMLElement, ta: HTMLTextAreaElement) => {
-    const livePrev = wrap.querySelector(".fc-live-preview") as HTMLElement | null
-    const btnWrite = wrap.querySelector(".fc-btn-write") as HTMLButtonElement | null
-    const btnPreview = wrap.querySelector(".fc-btn-preview") as HTMLButtonElement | null
-
-    const switchToWrite = () => {
-      if (!livePrev) return
-      livePrev.style.display = "none"
-      ta.style.display = "block"
-      btnWrite?.classList.add("active")
-      btnPreview?.classList.remove("active")
-      ta.focus()
-    }
-
-    const switchToPreview = () => {
-      if (!livePrev) return
-      const text = ta.value.trim()
-      livePrev.innerHTML = text ? parseMarkdown(text) : `<p style="opacity:0.5;font-style:italic;">${T.previewEmpty}</p>`
-      ta.style.display = "none"
-      livePrev.style.display = "block"
-      btnPreview?.classList.add("active")
-      btnWrite?.classList.remove("active")
-    }
-
-    btnWrite?.addEventListener("click", switchToWrite)
-    btnPreview?.addEventListener("click", switchToPreview)
-    livePrev?.addEventListener("click", switchToWrite)
-
-    wrap.querySelectorAll(".fc-toolbar-tools button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        switchToWrite()
-        const md = (btn as HTMLElement).dataset.md!
-        const start = ta.selectionStart
-        const end = ta.selectionEnd
-        const text = ta.value
-
-        if (md === "[]()") {
-          ta.value = text.substring(0, start) + `[${T.linkText}](${T.linkUrl})` + text.substring(end)
-          ta.focus()
-          ta.setSelectionRange(start + 1, start + 1 + T.linkText.length)
-        } else if (md === "## ") {
-          const before = text.substring(0, start)
-          const prefix = before.length > 0 && !before.endsWith("\n") ? "\n## " : "## "
-          ta.value =
-            text.substring(0, start) + prefix + text.substring(start, end) + text.substring(end)
-          ta.focus()
-          ta.setSelectionRange(start + prefix.length, start + prefix.length + (end - start))
-        } else {
-          ta.value =
-            text.substring(0, start) + md + text.substring(start, end) + md + text.substring(end)
-          ta.focus()
-          if (start === end) {
-            ta.setSelectionRange(start + md.length, start + md.length)
-          } else {
-            ta.setSelectionRange(start + md.length, end + md.length)
-          }
-        }
-        ta.dispatchEvent(new Event("input"))
-      })
-    })
-
-    // Obsidian keyboard shortcuts
-    ta.addEventListener("keydown", (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey) {
-        if (e.key.toLowerCase() === "b") {
-          e.preventDefault()
-          wrap.querySelector<HTMLButtonElement>('button[data-md="**"]')?.click()
-        } else if (e.key.toLowerCase() === "i") {
-          e.preventDefault()
-          wrap.querySelector<HTMLButtonElement>('button[data-md="*"]')?.click()
-        } else if (e.key.toLowerCase() === "k") {
-          e.preventDefault()
-          wrap.querySelector<HTMLButtonElement>('button[data-md="[]()"]')?.click()
-        }
-      }
-    })
-  }
-
+  // ── Helpers: URL, Markdown ↔ Live Editor ───────────────────────────────
   const ensureAbsoluteUrl = (url: string) => {
     url = url.trim()
+    if (/^(javascript|data|vbscript):/i.test(url)) return "#"
     if (
       url.startsWith("/") ||
       url.startsWith(".") ||
@@ -475,21 +394,596 @@ document.addEventListener("nav", async () => {
   }
 
   const parseMarkdown = (text: string) => {
-    let html = text.replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    let html = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     html = html.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
     html = html.replace(/\*(.*?)\*/g, "<em>$1</em>")
     html = html.replace(/~~(.*?)~~/g, "<del>$1</del>")
     html = html.replace(/`([^`]+)`/g, "<code>$1</code>")
-    html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, text, url) => {
-      return `<a href="${ensureAbsoluteUrl(url)}" target="_blank" rel="noopener noreferrer">${text}</a>`
+    html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, linkText, url) => {
+      return `<a href="${ensureAbsoluteUrl(url)}" target="_blank" rel="noopener noreferrer">${linkText}</a>`
     })
     html = html.replace(/^## (.*?)$/gm, "<h3>$1</h3>")
     html = html.replace(/\n/g, "<br>")
+    html = html.replace(/<\/h3><br>/g, "</h3>")
     return html
   }
 
-  bindToolbar(composeSection, textarea)
-  bindToolbar(guestCompose, guestTextarea)
+  const normalizeEmptyEditor = (surface: HTMLElement) => {
+    const rawText = (surface.textContent || "").replace(/\u200B/g, "").trim()
+    const hasHeading = !!surface.querySelector("h3")
+    if (!rawText && !hasHeading) {
+      surface.innerHTML = ""
+    }
+  }
+
+  const htmlToMarkdown = (surface: HTMLElement): string => {
+    const serializeNode = (node: Node): string => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        return (node.textContent || "").replace(/\u200B/g, "")
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return ""
+      const el = node as HTMLElement
+      const tag = el.tagName.toLowerCase()
+      const inner = Array.from(el.childNodes).map(serializeNode).join("")
+
+      if (tag === "br") return "\n"
+      if (tag === "strong" || tag === "b") return inner.trim() ? `**${inner}**` : inner
+      if (tag === "em" || tag === "i") return inner.trim() ? `*${inner}*` : inner
+      if (tag === "del" || tag === "s" || tag === "strike") return inner.trim() ? `~~${inner}~~` : inner
+      if (tag === "code") return inner.trim() ? `\`${inner}\`` : inner
+      if (tag === "a") {
+        const href = el.getAttribute("href") || ""
+        const label = inner.trim() || href
+        return href ? `[${label}](${href})` : label
+      }
+      if (tag === "h1" || tag === "h2" || tag === "h3" || tag === "h4" || tag === "h5" || tag === "h6") {
+        const clean = inner.replace(/\n+/g, " ").trim()
+        return clean ? `\n## ${clean}\n` : ""
+      }
+      if (tag === "div" || tag === "p") {
+        // Browsers wrap new lines in <div>...</div>; strip a single trailing <br> used as line placeholder
+        const cleaned = inner === "\n" ? "" : inner.replace(/\n$/, "")
+        return `\n${cleaned}`
+      }
+      return inner
+    }
+
+    const parts: string[] = []
+    surface.childNodes.forEach((child, idx) => {
+      const piece = serializeNode(child)
+      if (idx === 0 && piece.startsWith("\n")) {
+        parts.push(piece.slice(1))
+      } else {
+        parts.push(piece)
+      }
+    })
+
+    return parts
+      .join("")
+      .replace(/\u200B/g, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim()
+  }
+
+  const getEditorMarkdown = (surface: HTMLElement): string => htmlToMarkdown(surface)
+
+  const setEditorMarkdown = (surface: HTMLElement, md: string) => {
+    surface.innerHTML = md.trim() ? parseMarkdown(md) : ""
+    normalizeEmptyEditor(surface)
+  }
+
+  const clearEditor = (surface: HTMLElement) => {
+    surface.innerHTML = ""
+  }
+
+  const findClosestTag = (
+    node: Node | null,
+    root: HTMLElement,
+    tags: string[],
+  ): HTMLElement | null => {
+    let curr: Node | null = node
+    while (curr && curr !== root) {
+      if (curr.nodeType === Node.ELEMENT_NODE) {
+        const el = curr as HTMLElement
+        if (tags.includes(el.tagName.toLowerCase())) return el
+      }
+      curr = curr.parentNode
+    }
+    return null
+  }
+
+  const placeCaretAfter = (node: Node) => {
+    const sel = window.getSelection()
+    if (!sel) return
+    const range = document.createRange()
+    range.setStartAfter(node)
+    range.collapse(true)
+    sel.removeAllRanges()
+    sel.addRange(range)
+  }
+
+  const placeCaretInsideEnd = (el: HTMLElement) => {
+    const sel = window.getSelection()
+    if (!sel) return
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    range.collapse(false)
+    sel.removeAllRanges()
+    sel.addRange(range)
+  }
+
+  const bindLiveEditor = (wrap: HTMLElement, surface: HTMLElement) => {
+    const linkBar = wrap.querySelector(".fc-link-bar") as HTMLElement | null
+    const linkTextInput = wrap.querySelector(".fc-link-text-input") as HTMLInputElement | null
+    const linkUrlInput = wrap.querySelector(".fc-link-url-input") as HTMLInputElement | null
+    const linkApplyBtn = wrap.querySelector(".fc-link-apply-btn") as HTMLButtonElement | null
+    const linkCancelBtn = wrap.querySelector(".fc-link-cancel-btn") as HTMLButtonElement | null
+    let savedRange: Range | null = null
+    let isComposing = false
+
+    const updateToolbarActiveState = () => {
+      const sel = window.getSelection()
+      const inEditor =
+        !!sel && sel.rangeCount > 0 && surface.contains(sel.anchorNode)
+      const anchor = inEditor ? sel!.anchorNode : null
+
+      const setActive = (fmt: string, active: boolean) => {
+        wrap
+          .querySelector<HTMLButtonElement>(`.fc-toolbar-tools button[data-fmt="${fmt}"]`)
+          ?.classList.toggle("is-active", active)
+      }
+
+      if (!inEditor) {
+        ;["bold", "italic", "strike", "heading", "code", "link"].forEach((f) => setActive(f, false))
+        return
+      }
+
+      setActive(
+        "bold",
+        !!findClosestTag(anchor, surface, ["strong", "b"]) ||
+          (document.queryCommandState?.("bold") ?? false),
+      )
+      setActive(
+        "italic",
+        !!findClosestTag(anchor, surface, ["em", "i"]) ||
+          (document.queryCommandState?.("italic") ?? false),
+      )
+      setActive(
+        "strike",
+        !!findClosestTag(anchor, surface, ["del", "s", "strike"]) ||
+          (document.queryCommandState?.("strikeThrough") ?? false),
+      )
+      setActive("heading", !!findClosestTag(anchor, surface, ["h1", "h2", "h3"]))
+      setActive("code", !!findClosestTag(anchor, surface, ["code"]))
+      setActive("link", !!findClosestTag(anchor, surface, ["a"]))
+    }
+
+    const unwrapElement = (el: HTMLElement) => {
+      const parent = el.parentNode
+      if (!parent) return
+      let lastMoved: Node | null = null
+      while (el.firstChild) {
+        lastMoved = parent.insertBefore(el.firstChild, el)
+      }
+      parent.removeChild(el)
+      if (lastMoved) placeCaretAfter(lastMoved)
+    }
+
+    const toggleHeading = () => {
+      surface.focus()
+      const sel = window.getSelection()
+      if (!sel || sel.rangeCount === 0) return
+      const range = sel.getRangeAt(0)
+      const existingH = findClosestTag(range.startContainer, surface, ["h1", "h2", "h3"])
+      if (existingH) {
+        const div = document.createElement("div")
+        while (existingH.firstChild) div.appendChild(existingH.firstChild)
+        if (!div.childNodes.length) div.appendChild(document.createElement("br"))
+        existingH.replaceWith(div)
+        placeCaretInsideEnd(div)
+      } else {
+        // Find top-level block containing caret, or wrap selection
+        let block: Node | null = range.startContainer
+        while (block && block.parentNode !== surface) {
+          block = block.parentNode
+        }
+        const h3 = document.createElement("h3")
+        if (block && block.nodeType === Node.ELEMENT_NODE && (block as HTMLElement).tagName.toLowerCase() === "div") {
+          while (block.firstChild) h3.appendChild(block.firstChild)
+          ;(block as HTMLElement).replaceWith(h3)
+        } else if (!range.collapsed) {
+          h3.appendChild(range.extractContents())
+          range.insertNode(h3)
+        } else if (block && block.nodeType === Node.TEXT_NODE) {
+          h3.textContent = block.textContent || ""
+          block.parentNode?.replaceChild(h3, block)
+        } else {
+          h3.appendChild(document.createElement("br"))
+          range.insertNode(h3)
+        }
+        placeCaretInsideEnd(h3)
+      }
+      updateToolbarActiveState()
+    }
+
+    const toggleInlineCode = () => {
+      surface.focus()
+      const sel = window.getSelection()
+      if (!sel || sel.rangeCount === 0) return
+      const range = sel.getRangeAt(0)
+      const existingCode = findClosestTag(range.startContainer, surface, ["code"])
+      if (existingCode) {
+        unwrapElement(existingCode)
+        updateToolbarActiveState()
+        return
+      }
+      const code = document.createElement("code")
+      if (!range.collapsed) {
+        code.textContent = range.toString()
+        range.deleteContents()
+        range.insertNode(code)
+        const spacer = document.createTextNode("\u200B")
+        code.after(spacer)
+        placeCaretAfter(spacer)
+      } else {
+        const zwsp = document.createTextNode("\u200B")
+        code.appendChild(zwsp)
+        range.insertNode(code)
+        const r = document.createRange()
+        r.setStart(zwsp, 1)
+        r.collapse(true)
+        sel.removeAllRanges()
+        sel.addRange(r)
+      }
+      updateToolbarActiveState()
+    }
+
+    const openLinkBar = () => {
+      if (!linkBar || !linkTextInput || !linkUrlInput) return
+      const sel = window.getSelection()
+      if (sel && sel.rangeCount > 0 && surface.contains(sel.anchorNode)) {
+        savedRange = sel.getRangeAt(0).cloneRange()
+        const existingA = findClosestTag(savedRange.startContainer, surface, ["a"]) as HTMLAnchorElement | null
+        if (existingA) {
+          linkTextInput.value = existingA.textContent || ""
+          linkUrlInput.value = existingA.getAttribute("href") || ""
+        } else {
+          linkTextInput.value = savedRange.toString()
+          linkUrlInput.value = ""
+        }
+      } else {
+        savedRange = null
+        linkTextInput.value = ""
+        linkUrlInput.value = ""
+      }
+      linkBar.style.display = "flex"
+      if (linkTextInput.value.trim()) {
+        linkUrlInput.focus()
+      } else {
+        linkTextInput.focus()
+      }
+    }
+
+    const closeLinkBar = (refocus = true) => {
+      if (linkBar) linkBar.style.display = "none"
+      if (refocus) surface.focus()
+    }
+
+    const applyLinkFromBar = () => {
+      if (!linkTextInput || !linkUrlInput) return
+      const rawUrl = linkUrlInput.value.trim()
+      if (!rawUrl) {
+        linkUrlInput.focus()
+        return
+      }
+      const href = ensureAbsoluteUrl(rawUrl)
+      const label = linkTextInput.value.trim() || rawUrl
+
+      surface.focus()
+      const sel = window.getSelection()
+      if (sel) {
+        sel.removeAllRanges()
+        if (savedRange && surface.contains(savedRange.startContainer)) {
+          sel.addRange(savedRange)
+        } else {
+          const endRange = document.createRange()
+          endRange.selectNodeContents(surface)
+          endRange.collapse(false)
+          sel.addRange(endRange)
+        }
+        const range = sel.getRangeAt(0)
+        const existingA = findClosestTag(range.startContainer, surface, ["a"]) as HTMLAnchorElement | null
+        if (existingA) {
+          existingA.href = href
+          existingA.textContent = label
+          placeCaretAfter(existingA)
+        } else {
+          range.deleteContents()
+          const a = document.createElement("a")
+          a.href = href
+          a.target = "_blank"
+          a.rel = "noopener noreferrer"
+          a.textContent = label
+          range.insertNode(a)
+          const spacer = document.createTextNode("\u200B")
+          a.after(spacer)
+          placeCaretAfter(spacer)
+        }
+      }
+      savedRange = null
+      closeLinkBar(false)
+      updateToolbarActiveState()
+    }
+
+    linkApplyBtn?.addEventListener("click", applyLinkFromBar)
+    linkCancelBtn?.addEventListener("click", () => closeLinkBar(true))
+    ;[linkTextInput, linkUrlInput].forEach((inp) => {
+      inp?.addEventListener("keydown", (e: KeyboardEvent) => {
+        if (e.key === "Enter") {
+          e.preventDefault()
+          applyLinkFromBar()
+        } else if (e.key === "Escape") {
+          e.preventDefault()
+          closeLinkBar(true)
+        }
+      })
+    })
+
+    // Obsidian-style live Markdown auto-conversion while typing
+    const tryLiveMarkdownTransform = () => {
+      if (isComposing) return
+      const sel = window.getSelection()
+      if (!sel || !sel.isCollapsed || sel.rangeCount === 0) return
+      const range = sel.getRangeAt(0)
+      if (range.startContainer.nodeType !== Node.TEXT_NODE) return
+
+      const textNode = range.startContainer as Text
+      if (!surface.contains(textNode)) return
+      // Don't transform markdown syntax inside inline <code>
+      if (findClosestTag(textNode, surface, ["code"])) return
+
+      const caretOffset = range.startOffset
+      const fullText = textNode.data
+      const beforeCaret = fullText.slice(0, caretOffset)
+      const afterCaret = fullText.slice(caretOffset)
+
+      // 1. Block heading shortcut: typing "## " at start of a line
+      if (beforeCaret === "## " || beforeCaret === "\u200B## ") {
+        const existingH = findClosestTag(textNode, surface, ["h1", "h2", "h3"])
+        if (!existingH) {
+          const parentBlock = findClosestTag(textNode, surface, ["div", "p"])
+          const h3 = document.createElement("h3")
+          if (afterCaret) {
+            h3.textContent = afterCaret
+          } else {
+            h3.appendChild(document.createElement("br"))
+          }
+          if (parentBlock && parentBlock.parentNode === surface && parentBlock.firstChild === textNode) {
+            parentBlock.replaceWith(h3)
+          } else if (textNode.parentNode === surface) {
+            textNode.replaceWith(h3)
+          } else {
+            return
+          }
+          const r = document.createRange()
+          r.setStart(h3, 0)
+          r.collapse(true)
+          sel.removeAllRanges()
+          sel.addRange(r)
+          updateToolbarActiveState()
+          return
+        }
+      }
+
+      // 2. Inline patterns ending right at the caret
+      const patterns: Array<{
+        re: RegExp
+        build: (match: RegExpMatchArray) => HTMLElement
+      }> = [
+        {
+          re: /\*\*([^*\n]+)\*\*$/,
+          build: (m) => {
+            const el = document.createElement("strong")
+            el.textContent = m[1]
+            return el
+          },
+        },
+        {
+          re: /~~([^~\n]+)~~$/,
+          build: (m) => {
+            const el = document.createElement("del")
+            el.textContent = m[1]
+            return el
+          },
+        },
+        {
+          re: /`([^`\n]+)`$/,
+          build: (m) => {
+            const el = document.createElement("code")
+            el.textContent = m[1]
+            return el
+          },
+        },
+        {
+          re: /\[([^\]\n]+)\]\(([^)\s\n]+)\)$/,
+          build: (m) => {
+            const el = document.createElement("a")
+            el.href = ensureAbsoluteUrl(m[2])
+            el.target = "_blank"
+            el.rel = "noopener noreferrer"
+            el.textContent = m[1]
+            return el
+          },
+        },
+        {
+          // Single *italic* without colliding with **bold**
+          re: /(?:^|[^*])\*([^*\n]+)\*$/,
+          build: (m) => {
+            const el = document.createElement("em")
+            el.textContent = m[1]
+            return el
+          },
+        },
+      ]
+
+      for (const { re, build } of patterns) {
+        const match = beforeCaret.match(re)
+        if (!match) continue
+        let matchText = match[0]
+        let matchStart = beforeCaret.length - matchText.length
+        // Preserve leading non-* character for the italic pattern
+        if (re.source.startsWith("(?:^|[^*])") && !matchText.startsWith("*")) {
+          matchStart += 1
+          matchText = matchText.slice(1)
+        }
+        const prefix = beforeCaret.slice(0, matchStart)
+        const formattedEl = build(match)
+
+        const parent = textNode.parentNode
+        if (!parent) return
+
+        const frag = document.createDocumentFragment()
+        if (prefix) frag.appendChild(document.createTextNode(prefix))
+        frag.appendChild(formattedEl)
+        const trailing = document.createTextNode("\u200B" + afterCaret)
+        frag.appendChild(trailing)
+
+        parent.replaceChild(frag, textNode)
+
+        const newRange = document.createRange()
+        newRange.setStart(trailing, 1)
+        newRange.collapse(true)
+        sel.removeAllRanges()
+        sel.addRange(newRange)
+        updateToolbarActiveState()
+        return
+      }
+    }
+
+    // Toolbar button clicks (mousedown preventDefault keeps editor selection intact)
+    wrap.querySelectorAll<HTMLButtonElement>(".fc-toolbar-tools button").forEach((btn) => {
+      btn.addEventListener("mousedown", (e) => e.preventDefault())
+      btn.addEventListener("click", () => {
+        const fmt = btn.dataset.fmt
+        surface.focus()
+        if (fmt === "bold") {
+          document.execCommand("bold")
+        } else if (fmt === "italic") {
+          document.execCommand("italic")
+        } else if (fmt === "strike") {
+          document.execCommand("strikeThrough")
+        } else if (fmt === "heading") {
+          toggleHeading()
+        } else if (fmt === "code") {
+          toggleInlineCode()
+        } else if (fmt === "link") {
+          openLinkBar()
+        }
+        updateToolbarActiveState()
+      })
+    })
+
+    surface.addEventListener("compositionstart", () => {
+      isComposing = true
+    })
+    surface.addEventListener("compositionend", () => {
+      isComposing = false
+      tryLiveMarkdownTransform()
+    })
+
+    surface.addEventListener("input", () => {
+      normalizeEmptyEditor(surface)
+      tryLiveMarkdownTransform()
+      updateToolbarActiveState()
+    })
+
+    // Ergonomic Enter / Backspace / Keyboard shortcuts
+    surface.addEventListener("keydown", (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        const k = e.key.toLowerCase()
+        if (k === "b") {
+          e.preventDefault()
+          document.execCommand("bold")
+          updateToolbarActiveState()
+          return
+        } else if (k === "i") {
+          e.preventDefault()
+          document.execCommand("italic")
+          updateToolbarActiveState()
+          return
+        } else if (k === "k") {
+          e.preventDefault()
+          openLinkBar()
+          return
+        } else if (k === "e") {
+          e.preventDefault()
+          toggleInlineCode()
+          return
+        } else if (e.shiftKey && k === "x") {
+          e.preventDefault()
+          document.execCommand("strikeThrough")
+          updateToolbarActiveState()
+          return
+        }
+      }
+
+      // Pressing Enter inside <h3> exits heading into a normal line
+      if (e.key === "Enter" && !e.shiftKey) {
+        const sel = window.getSelection()
+        if (sel && sel.rangeCount > 0) {
+          const h3 = findClosestTag(sel.anchorNode, surface, ["h1", "h2", "h3"])
+          if (h3) {
+            e.preventDefault()
+            const nextDiv = document.createElement("div")
+            nextDiv.appendChild(document.createElement("br"))
+            h3.after(nextDiv)
+            const r = document.createRange()
+            r.setStart(nextDiv, 0)
+            r.collapse(true)
+            sel.removeAllRanges()
+            sel.addRange(r)
+            updateToolbarActiveState()
+          }
+        }
+      }
+
+      // Pressing Backspace inside an empty <h3> turns it back into normal text
+      if (e.key === "Backspace") {
+        const sel = window.getSelection()
+        if (sel && sel.isCollapsed && sel.rangeCount > 0) {
+          const h3 = findClosestTag(sel.anchorNode, surface, ["h1", "h2", "h3"])
+          if (h3 && !(h3.textContent || "").replace(/\u200B/g, "").trim()) {
+            e.preventDefault()
+            h3.remove()
+            normalizeEmptyEditor(surface)
+            updateToolbarActiveState()
+          }
+        }
+      }
+    })
+
+    // Clean paste: parse supported Markdown from plain text, stripping external site styling
+    surface.addEventListener("paste", (e: ClipboardEvent) => {
+      e.preventDefault()
+      const text = e.clipboardData?.getData("text/plain") || ""
+      if (!text) return
+      const html = parseMarkdown(text)
+      document.execCommand("insertHTML", false, html)
+      normalizeEmptyEditor(surface)
+      updateToolbarActiveState()
+    })
+
+    surface.addEventListener("keyup", updateToolbarActiveState)
+    surface.addEventListener("mouseup", updateToolbarActiveState)
+    surface.addEventListener("focus", updateToolbarActiveState)
+    surface.addEventListener("blur", () => {
+      normalizeEmptyEditor(surface)
+      updateToolbarActiveState()
+    })
+  }
+
+  bindLiveEditor(composeSection.querySelector(".fc-editor-wrap") as HTMLElement, textarea)
+  bindLiveEditor(guestCompose.querySelector(".fc-editor-wrap") as HTMLElement, guestTextarea)
 
   // ── Firebase ───────────────────────────────────────────────────────────
   try {
@@ -710,15 +1204,15 @@ document.addEventListener("nav", async () => {
       const editorBody = document.createElement("div")
       editorBody.className = "fc-editor-body"
 
-      const editTA = document.createElement("textarea")
-      editTA.className = "fc-edit-textarea"
-      editTA.value = originalText
+      const editSurface = document.createElement("div")
+      editSurface.className = "fc-editor-surface fc-edit-surface fc-comment-text"
+      editSurface.contentEditable = "true"
+      editSurface.setAttribute("role", "textbox")
+      editSurface.setAttribute("aria-multiline", "true")
+      editSurface.setAttribute("data-placeholder", T.commentPh)
+      setEditorMarkdown(editSurface, originalText)
 
-      const livePrev = document.createElement("div")
-      livePrev.className = "fc-live-preview fc-comment-text"
-      livePrev.style.display = "none"
-
-      editorBody.append(editTA, livePrev)
+      editorBody.append(editSurface)
       wrap.append(editorBody)
 
       const editActions = document.createElement("div")
@@ -742,15 +1236,16 @@ document.addEventListener("nav", async () => {
 
       textDiv.innerHTML = ""
       textDiv.appendChild(fullWrap)
-      editTA.focus()
-      bindToolbar(wrap, editTA)
+      editSurface.focus()
+      placeCaretInsideEnd(editSurface)
+      bindLiveEditor(wrap, editSurface)
 
       cancelBtn.addEventListener("click", () => {
         textDiv.innerHTML = parseMarkdown(originalText)
         if (actionsDiv) actionsDiv.style.display = "flex"
       })
       saveBtn.addEventListener("click", async () => {
-        const newText = editTA.value.trim()
+        const newText = getEditorMarkdown(editSurface)
         if (!newText) return
         saveBtn.disabled = true
         saveBtn.textContent = T.saving
@@ -797,8 +1292,7 @@ document.addEventListener("nav", async () => {
         <div class="fc-editor-wrap">
           ${toolbarHTML}
           <div class="fc-editor-body">
-            <textarea class="fc-reply-textarea" placeholder="${T.replyPh}"></textarea>
-            <div class="fc-live-preview fc-comment-text" style="display:none;"></div>
+            <div class="fc-editor-surface fc-reply-surface fc-comment-text" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="${T.replyPh}"></div>
           </div>
         </div>
         <div class="fc-reply-actions">
@@ -807,13 +1301,13 @@ document.addEventListener("nav", async () => {
         </div>`
       replyArea.appendChild(form)
 
-      const ta = form.querySelector(".fc-reply-textarea") as HTMLTextAreaElement
-      ta.focus()
-      bindToolbar(form.querySelector(".fc-editor-wrap") as HTMLElement, ta)
+      const replySurface = form.querySelector(".fc-reply-surface") as HTMLElement
+      replySurface.focus()
+      bindLiveEditor(form.querySelector(".fc-editor-wrap") as HTMLElement, replySurface)
 
       form.querySelector(".fc-reply-cancel-btn")?.addEventListener("click", () => form.remove())
       form.querySelector(".fc-reply-submit-btn")?.addEventListener("click", async () => {
-        const text = ta.value.trim()
+        const text = getEditorMarkdown(replySurface)
         const btn = form.querySelector(".fc-reply-submit-btn") as HTMLButtonElement
 
         if (!text) {
@@ -1077,7 +1571,7 @@ document.addEventListener("nav", async () => {
     // ── Submit: Google comment ─────────────────────────────────────────
     submitBtn.addEventListener("click", async (e) => {
       e.preventDefault()
-      const text = textarea.value.trim()
+      const text = getEditorMarkdown(textarea)
       if (!text || !currentUser) return
 
       // Check if user is banned
@@ -1111,19 +1605,7 @@ document.addEventListener("nav", async () => {
           articleTitle: document.title,
           articleUrl: window.location.href,
         })
-        textarea.value = ""
-        // إعادة المحرر لوضع الكتابة بعد الإرسال (بدون الاعتماد على دوال خارجية)
-        try {
-          const wrap = composeSection.querySelector(".fc-editor-wrap") as HTMLElement | null
-          const livePrev = wrap?.querySelector(".fc-live-preview") as HTMLElement | null
-          if (livePrev) {
-            livePrev.style.display = "none"
-            livePrev.innerHTML = ""
-          }
-          textarea.style.display = "block"
-          wrap?.querySelector(".fc-btn-write")?.classList.add("active")
-          wrap?.querySelector(".fc-btn-preview")?.classList.remove("active")
-        } catch {}
+        clearEditor(textarea)
       } catch (err: any) {
         alert(T.sendFail + err.message)
       }
@@ -1134,7 +1616,7 @@ document.addEventListener("nav", async () => {
     // ── Submit: Guest comment ──────────────────────────────────────────
     guestSubmitBtn.addEventListener("click", async (e) => {
       e.preventDefault()
-      const text = guestTextarea.value.trim()
+      const text = getEditorMarkdown(guestTextarea)
       const gName = guestNameInput.value.trim()
       const gEmail = guestEmailInput.value.trim()
       const gWeb = guestWebInput.value.trim()
@@ -1203,19 +1685,7 @@ document.addEventListener("nav", async () => {
           articleUrl: window.location.href,
         })
 
-        guestTextarea.value = ""
-        // إعادة محرر الزائر لوضع الكتابة بعد الإرسال
-        try {
-          const wrap = guestCompose.querySelector(".fc-editor-wrap") as HTMLElement | null
-          const livePrev = wrap?.querySelector(".fc-live-preview") as HTMLElement | null
-          if (livePrev) {
-            livePrev.style.display = "none"
-            livePrev.innerHTML = ""
-          }
-          guestTextarea.style.display = "block"
-          wrap?.querySelector(".fc-btn-write")?.classList.add("active")
-          wrap?.querySelector(".fc-btn-preview")?.classList.remove("active")
-        } catch {}
+        clearEditor(guestTextarea)
       } catch (err: any) {
         alert(T.sendFail + err.message)
       }
