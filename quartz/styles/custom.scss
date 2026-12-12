@@ -1750,139 +1750,709 @@ mjx-container:not([display="true"]),
 }
 
 /* ==========================================================================
-   11. Poetry Diwan & Hemistich Layout
+   11. Poetry Diwan & Hemistich Layout (Exact Aldiwan.net Style)
    ========================================================================== */
-.poetry-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--space-4);
+:root {
+  --aldiwan-card-bg: #ffffff;
+  --aldiwan-card-border: #e8e2dc;
+  --aldiwan-divider: #ece6e0;
+  --aldiwan-ink: #231b18;
+  --aldiwan-muted: #7b6e67;
+  --aldiwan-brown: #644c42;
+  --aldiwan-brown-hover: #4f3b33;
+  --aldiwan-brown-soft: #f7f3ef;
+  --aldiwan-star: #b8aea6;
+  --aldiwan-tool-bg: #ffffff;
+  --aldiwan-tool-border: #e5dfd8;
+  --aldiwan-tool-hover: #f8f5f2;
+  --aldiwan-verified: #1d9bf0;
 }
 
-.poetry-card {
+:root[saved-theme="dark"],
+[saved-theme="dark"] {
+  --aldiwan-card-bg: #17110e;
+  --aldiwan-card-border: #2d231e;
+  --aldiwan-divider: #29201b;
+  --aldiwan-ink: #e1dcd8;
+  --aldiwan-muted: #a69b93;
+  --aldiwan-brown: #c9a896;
+  --aldiwan-brown-hover: #dfc2b2;
+  --aldiwan-brown-soft: #221a16;
+  --aldiwan-star: #7b6d64;
+  --aldiwan-tool-bg: #1e1713;
+  --aldiwan-tool-border: #332822;
+  --aldiwan-tool-hover: #29201b;
+}
+
+:root[saved-theme="sepia"],
+[saved-theme="sepia"] {
+  --aldiwan-card-bg: #faf6ee;
+  --aldiwan-card-border: #dfd5c5;
+  --aldiwan-divider: #e6ddcd;
+  --aldiwan-ink: #2b251e;
+  --aldiwan-muted: #6c5f50;
+  --aldiwan-brown: #644c42;
+  --aldiwan-brown-hover: #4c382f;
+  --aldiwan-brown-soft: #f1eadc;
+  --aldiwan-star: #a59889;
+  --aldiwan-tool-bg: #faf6ee;
+  --aldiwan-tool-border: #d8cebd;
+  --aldiwan-tool-hover: #f1eadc;
+}
+
+/* ── A. Diwan Index Page (Exact Aldiwan /user/...?tab=diwan) ── */
+.aldiwan-index-page {
+  width: 100%;
+  max-width: var(--reading-width, 880px);
+  margin: 0 auto;
+  padding: var(--space-1) 0 var(--space-10) 0;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-5);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-xs);
-  border-radius: var(--radius-md);
+  gap: var(--space-5);
+}
+
+.aldiwan-profile-card {
+  background: var(--aldiwan-card-bg);
+  border: 1px solid var(--aldiwan-card-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.aldiwan-profile-cover {
+  height: 112px;
+  background-color: #644c42;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.12' stroke-width='1'%3E%3Cpath d='M32 4 L40 24 L60 32 L40 40 L32 60 L24 40 L4 32 L24 24 Z'/%3E%3Ccircle cx='32' cy='32' r='10'/%3E%3Cpath d='M0 0 L64 64 M64 0 L0 64' stroke-opacity='0.06'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+}
+
+.aldiwan-profile-body {
+  padding: 20px 26px 22px 26px;
+}
+
+.aldiwan-profile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.aldiwan-name-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aldiwan-poet-name {
+  margin: 0;
+  font-family: "IBM Plex Sans Arabic", var(--font-arabic-ui);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--aldiwan-ink);
+  line-height: 1.3;
+}
+
+.aldiwan-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  color: var(--aldiwan-verified);
+}
+
+.aldiwan-poet-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-family: "IBM Plex Sans Arabic", var(--font-arabic-ui);
+  font-size: 0.88rem;
+  color: var(--aldiwan-muted);
+}
+
+.aldiwan-dot {
+  opacity: 0.6;
+}
+
+.aldiwan-external-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: #604a40;
+  color: #ffffff !important;
   text-decoration: none !important;
-  color: var(--text-primary);
-  transition:
-    border-color var(--duration-fast) var(--ease-standard),
-    background-color var(--duration-fast) var(--ease-standard);
+  font-family: "IBM Plex Sans Arabic", var(--font-arabic-ui);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: background-color 140ms ease;
 
   &:hover {
-    border-color: var(--accent-primary);
-    background: var(--bg-muted);
+    background: #4b3931;
+  }
+}
 
-    .poetry-card-title {
-      color: var(--accent-primary-text);
+.aldiwan-poet-bio {
+  margin: 12px 0 0 0;
+  font-family: "IBM Plex Sans Arabic", var(--font-arabic-ui);
+  font-size: 0.94rem;
+  line-height: 1.75;
+  color: var(--aldiwan-muted);
+}
+
+.aldiwan-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--aldiwan-divider);
+}
+
+.aldiwan-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 13px;
+  min-height: 34px;
+  background: var(--aldiwan-tool-bg);
+  color: var(--aldiwan-muted);
+  border: 1px solid var(--aldiwan-tool-border);
+  border-radius: 999px;
+  font-family: "IBM Plex Sans Arabic", var(--font-arabic-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+
+  &:hover {
+    background: var(--aldiwan-brown-soft);
+    color: var(--aldiwan-ink);
+  }
+
+  &.active {
+    background: #604a40;
+    border-color: #604a40;
+    color: #ffffff;
+  }
+}
+
+.aldiwan-chip-count {
+  opacity: 0.8;
+  font-size: 0.78rem;
+}
+
+.aldiwan-poems-feed {
+  background: var(--aldiwan-card-bg);
+  border: 1px solid var(--aldiwan-card-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.aldiwan-poem-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 26px;
+  border-bottom: 1px solid var(--aldiwan-divider);
+  transition: background-color 140ms ease;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background: var(--aldiwan-brown-soft);
+  }
+}
+
+.aldiwan-poem-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.aldiwan-row-title {
+  margin: 0 0 10px 0;
+  font-family: "Amiri", Georgia, serif !important;
+  font-size: 1.38rem;
+  font-weight: 700;
+  line-height: 1.4;
+
+  a {
+    color: var(--aldiwan-ink);
+    text-decoration: none !important;
+    transition: color 140ms ease;
+
+    &:hover {
+      color: var(--aldiwan-brown);
     }
   }
 }
 
-.poetry-card-title {
-  font-family: var(--font-arabic);
-  font-size: var(--text-xl);
-  font-weight: 700;
-  margin: 0;
-  color: var(--text-primary);
-  transition: color var(--duration-fast);
+.aldiwan-row-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-decoration: none !important;
+  color: var(--aldiwan-muted);
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.12rem;
+  line-height: 1.85;
+  max-width: 460px;
+
+  &:hover {
+    color: var(--aldiwan-ink);
+  }
 }
 
-.poetry-card-excerpt {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  line-height: 1.65;
-  margin: 0;
+.aldiwan-preview-line.first {
+  text-align: right;
 }
 
-.poem-container,
-.poem-wrapper {
+.aldiwan-preview-line.second {
+  text-align: left;
+  padding-inline-start: 2.2rem;
+}
+
+.aldiwan-row-fallback {
+  margin: 0;
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.05rem;
+  color: var(--aldiwan-muted);
+  line-height: 1.7;
+}
+
+.aldiwan-poem-side {
+  flex-shrink: 0;
+  max-width: 240px;
+}
+
+.aldiwan-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  font-family: "IBM Plex Sans Arabic", var(--font-arabic-ui);
+  font-size: 0.78rem;
+}
+
+.aldiwan-meta-count {
+  color: var(--aldiwan-ink);
+  background: var(--aldiwan-brown-soft);
+  border: 1px solid var(--aldiwan-card-border);
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.aldiwan-meta-item {
+  color: var(--aldiwan-brown);
+  background: transparent;
+  border: 1px solid var(--aldiwan-divider);
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ── B. Single Poem Page (Exact Aldiwan poem-reader-card) ── */
+.aldiwan-poem-page {
   width: 100%;
-  max-width: 680px;
+  max-width: 842px;
+  margin: 0 auto var(--space-10) auto;
+  box-sizing: border-box;
+}
+
+.aldiwan-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px 0;
+  padding: 0 4px;
+  font-family: "IBM Plex Sans Arabic", var(--font-arabic-ui);
+  font-size: 0.84rem;
+  color: var(--aldiwan-muted);
+
+  a {
+    color: var(--aldiwan-muted);
+    text-decoration: none;
+    transition: color 140ms ease;
+
+    &:hover {
+      color: var(--aldiwan-brown);
+      text-decoration: underline;
+    }
+  }
+}
+
+.aldiwan-bc-sep {
+  opacity: 0.55;
+}
+
+.aldiwan-bc-current {
+  color: var(--aldiwan-ink);
+  font-weight: 600;
+}
+
+.aldiwan-poem-card {
+  background: var(--aldiwan-card-bg);
+  border: 1px solid var(--aldiwan-card-border);
+  border-radius: 12px;
+  padding: 28px 41px 36px 41px;
+  box-sizing: border-box;
+}
+
+.aldiwan-card-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.aldiwan-meta-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-family: "IBM Plex Sans Arabic", var(--font-arabic-ui);
+  font-size: 0.86rem;
+  color: var(--aldiwan-muted);
+}
+
+.aldiwan-meta-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.aldiwan-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.aldiwan-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  background: var(--aldiwan-tool-bg);
+  color: var(--aldiwan-ink);
+  border: 1px solid var(--aldiwan-tool-border);
+  border-radius: 8px;
+  font-family: "IBM Plex Sans Arabic", var(--font-arabic-ui);
+  font-size: 0.83rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+
+  &:hover {
+    background: var(--aldiwan-tool-hover);
+    border-color: var(--aldiwan-brown);
+    color: var(--aldiwan-brown);
+  }
+
+  &.is-active {
+    background: var(--aldiwan-brown-soft);
+    border-color: var(--aldiwan-brown);
+    color: var(--aldiwan-brown);
+  }
+}
+
+.aldiwan-tool-icon-only {
+  width: 36px;
+  padding: 0;
+}
+
+.aldiwan-reader-header {
+  text-align: center;
+  margin: 8px 0 0 0;
+}
+
+.aldiwan-reader-title {
+  margin: 0;
+  font-family: "Amiri", Georgia, serif !important;
+  font-size: clamp(1.95rem, 3.6vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--aldiwan-ink);
+  text-align: center;
+}
+
+.aldiwan-title-divider {
+  height: 1px;
+  background: var(--aldiwan-divider);
+  margin: 22px 0 34px 0;
+}
+
+/* ── C. Verses Container (Exact Aldiwan Two-Column Calligraphic Layout) ── */
+.aldiwan-poem-body {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  color: var(--aldiwan-ink);
+
+  .poem-container,
+  .poem-wrapper {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 4px 0 12px 0;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    direction: rtl;
+  }
+
+  .poem-line,
+  .aldiwan-poem-line,
+  .bayt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    padding: 4px 0;
+    direction: rtl;
+    box-sizing: border-box;
+    font-family: "Amiri", Georgia, serif !important;
+    font-size: clamp(1.32rem, 2.15vw, 1.56rem) !important;
+    line-height: 2.1 !important;
+    color: var(--aldiwan-ink);
+  }
+
+  .aldiwan-hemistich,
+  .poem-line .hemistich,
+  .bayt .shatr {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    font-family: "Amiri", Georgia, serif !important;
+    color: var(--aldiwan-ink);
+  }
+
+  .aldiwan-hemistich.first,
+  .poem-line .hemistich.first {
+    justify-content: flex-start;
+    text-align: right;
+  }
+
+  .aldiwan-hemistich.second,
+  .poem-line .hemistich.second {
+    justify-content: flex-end;
+    text-align: left;
+  }
+
+  .poem-visual-stretch {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .aldiwan-verse-sep {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--aldiwan-star);
+    font-style: normal;
+    user-select: none;
+  }
+
+  .verse-sep-icon {
+    width: 13px;
+    height: 13px;
+    display: block;
+    opacity: 0.78;
+  }
+
+  .poem-text {
+    text-align: center;
+    font-family: "Amiri", Georgia, serif !important;
+    font-size: clamp(1.25rem, 2vw, 1.48rem) !important;
+    line-height: 2;
+    padding: 4px 0;
+  }
+}
+
+/* Embedded poems inside regular articles (clean Aldiwan-inspired card) */
+.post-content .poem-container,
+.post-content .poem-wrapper {
+  width: 100%;
+  max-width: 720px;
   margin: var(--space-6) auto;
   direction: rtl;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  background: var(--bg-muted);
-  border: 1px solid var(--border-subtle);
-  border-inline-start: 3.5px solid var(--accent-secondary);
-  border-radius: var(--radius-md);
-  padding: var(--space-5) var(--space-6);
+  gap: 14px;
+  background: var(--aldiwan-brown-soft);
+  border: 1px solid var(--aldiwan-card-border);
+  border-radius: 10px;
+  padding: 22px 26px;
   box-sizing: border-box;
 }
 
-.poem-line,
-.bayt {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
+.post-content .poem-line,
+.post-content .bayt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
   align-items: center;
-  gap: clamp(0.75rem, 2.5vw, 2rem);
   direction: rtl;
-  padding: var(--space-2) var(--space-2);
-  border-radius: var(--radius-sm);
   width: 100%;
   box-sizing: border-box;
-  font-family: var(--font-arabic);
-  font-size: 1.22rem;
-  line-height: 1.85;
+  font-family: "Amiri", Georgia, serif !important;
+  font-size: 1.28rem !important;
+  line-height: 1.95 !important;
 }
 
-.poem-line .hemistich,
-.bayt .shatr {
-  flex: 1;
-}
-
-.poem-line .hemistich.first {
+.post-content .poem-line .hemistich.first,
+.post-content .bayt .shatr:first-child {
   text-align: right;
 }
 
-.poem-line .hemistich.second {
+.post-content .poem-line .hemistich.second,
+.post-content .bayt .shatr:last-child {
   text-align: left;
 }
 
-.post-navigation {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  margin-top: var(--space-8);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--border-subtle);
+.post-content .aldiwan-verse-sep {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--aldiwan-star);
 }
 
-.nav-previous,
-.nav-next {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: var(--space-3) var(--space-4);
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  text-decoration: none !important;
-  color: var(--text-primary);
-  transition: border-color var(--duration-fast), background-color var(--duration-fast);
+/* ── D. Footer About Section (نبذة عن القصيدة) & Navigation ── */
+.aldiwan-about-block {
+  margin-top: 40px;
+}
 
-  &:hover {
-    border-color: var(--accent-primary);
-    background: var(--bg-muted);
+.aldiwan-about-separator {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  font-family: "IBM Plex Sans Arabic", var(--font-arabic-ui);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--aldiwan-muted);
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--aldiwan-divider);
   }
 }
 
-.nav-label {
-  font-family: var(--font-arabic-ui);
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
+.aldiwan-tags {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.nav-title {
+.aldiwan-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--aldiwan-brown-soft);
+  border: 1px solid var(--aldiwan-card-border);
+  color: var(--aldiwan-brown);
+  font-family: "IBM Plex Sans Arabic", var(--font-arabic-ui);
+  font-size: 0.83rem;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+.aldiwan-tag-link {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+
+  &:hover {
+    background: #604a40;
+    border-color: #604a40;
+    color: #ffffff;
+  }
+}
+
+.aldiwan-poem-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 32px;
+  padding-top: 22px;
+  border-top: 1px solid var(--aldiwan-divider);
+}
+
+.aldiwan-nav-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  background: var(--aldiwan-tool-bg);
+  border: 1px solid var(--aldiwan-card-border);
+  border-radius: 10px;
+  text-decoration: none !important;
+  color: var(--aldiwan-ink);
+  transition: border-color 140ms ease, background-color 140ms ease;
+
+  &:hover {
+    border-color: var(--aldiwan-brown);
+    background: var(--aldiwan-brown-soft);
+  }
+
+  &.next {
+    text-align: left;
+  }
+}
+
+.aldiwan-nav-label {
+  font-family: "IBM Plex Sans Arabic", var(--font-arabic-ui);
+  font-size: 0.78rem;
+  color: var(--aldiwan-muted);
+}
+
+.aldiwan-nav-title {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.12rem;
   font-weight: 700;
-  font-size: var(--text-base);
+  color: var(--aldiwan-ink);
+}
+
+@media print {
+  .alfarhan-header,
+  .site-header,
+  .aldiwan-breadcrumb,
+  .aldiwan-tools,
+  .aldiwan-poem-nav,
+  footer,
+  .comments-section {
+    display: none !important;
+  }
+
+  .aldiwan-poem-card {
+    border: none !important;
+    padding: 0 !important;
+  }
 }
 
 /* ==========================================================================
@@ -2107,32 +2677,89 @@ mjx-container:not([display="true"]),
     padding: var(--space-6) var(--space-5) var(--space-8) var(--space-5);
   }
 
-  /* Poetry stacked hemistichs on narrow screens */
-  .poem-container,
-  .poem-wrapper {
-    padding: var(--space-4);
+  /* Exact Aldiwan Mobile Responsive Layout (≤ 800px) */
+  .aldiwan-profile-cover {
+    height: 82px;
   }
 
-  .poem-line,
-  .bayt {
+  .aldiwan-profile-body {
+    padding: 16px 16px 18px 16px;
+  }
+
+  .aldiwan-poem-row {
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .aldiwan-poem-side {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .aldiwan-row-meta {
+    justify-content: flex-start;
+  }
+
+  .aldiwan-poem-card {
+    padding: 20px 16px 26px 16px;
+  }
+
+  .aldiwan-card-topbar {
     flex-direction: column;
     align-items: stretch;
-    gap: 4px;
-    font-size: clamp(16px, 4.4vw, 20px);
-
-    &:not(:last-child) {
-      border-bottom: 1px dashed var(--border-subtle);
-      padding-bottom: var(--space-3);
-    }
+    gap: 10px;
+    margin-bottom: 18px;
   }
 
-  .poem-line .hemistich.first {
+  .aldiwan-tools {
+    justify-content: flex-start;
+  }
+
+  .aldiwan-poem-body .poem-container,
+  .aldiwan-poem-body .poem-wrapper {
+    gap: 20px;
+  }
+
+  .aldiwan-poem-body .poem-line,
+  .aldiwan-poem-body .aldiwan-poem-line,
+  .aldiwan-poem-body .bayt,
+  .post-content .poem-line,
+  .post-content .bayt {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    max-width: 340px;
+    margin: 0 auto;
+    padding: 0;
+    font-size: clamp(1.16rem, 4.7vw, 1.38rem) !important;
+    line-height: 1.95 !important;
+  }
+
+  .aldiwan-poem-body .aldiwan-verse-sep,
+  .post-content .aldiwan-verse-sep {
+    display: none;
+  }
+
+  .aldiwan-poem-body .aldiwan-hemistich.first,
+  .aldiwan-poem-body .poem-line .hemistich.first {
+    justify-content: flex-start;
     text-align: right;
   }
 
-  .poem-line .hemistich.second {
+  .aldiwan-poem-body .aldiwan-hemistich.second,
+  .aldiwan-poem-body .poem-line .hemistich.second {
+    justify-content: flex-end;
     text-align: left;
-    color: var(--text-secondary);
+  }
+
+  .aldiwan-poem-body .poem-visual-stretch {
+    white-space: normal;
+  }
+
+  .aldiwan-poem-nav {
+    grid-template-columns: 1fr;
   }
 
   /* Reading modal becomes ergonomic bottom sheet on mobile */

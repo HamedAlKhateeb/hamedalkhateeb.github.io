@@ -10,6 +10,7 @@ import { concatenateResources } from "../../util/resources"
 import { trieFromAllFiles } from "../../util/ctx"
 import { resolveRelative, type FullSlug } from "../../util/path"
 import { getDate } from "../Date"
+import { AldiwanIndexView, aldiwanClientScript } from "../DiwanViews"
 // @ts-ignore
 import paginationScript from "../scripts/pagination.inline"
 
@@ -417,39 +418,10 @@ export default ((opts?: Partial<FolderContentOptions>) => {
     }
 
     // ══════════════════════════════════════════════════════════════
-    // 3. POETRY DIWAN GRID VIEW
+    // 3. POETRY DIWAN VIEW (Exact Aldiwan Style)
     // ══════════════════════════════════════════════════════════════
     if (isPoetryIndex) {
-      const poems = allFiles
-        .filter(
-          (f) =>
-            f.slug &&
-            (f.slug.startsWith("ar/poetry/") || f.slug.startsWith("poetry/")) &&
-            !f.slug.endsWith("index"),
-        )
-        .sort((a, b) => {
-          const aDate = a.dates?.published ?? new globalThis.Date("1970-01-01")
-          const bDate = b.dates?.published ?? new globalThis.Date("1970-01-01")
-          return bDate.getTime() - aDate.getTime()
-        })
-
-      return (
-        <div class="poetry-index-page" dir="rtl">
-          <header class="post-tl-header">
-            <h1>ديوان الشعر</h1>
-            <p style="color: var(--color-ink-muted); margin: 0;">قصائد وتأملات شعرية باللغة العربية الفصحى ({poems.length} قصيدة)</p>
-          </header>
-
-          <div class="poetry-grid" style="margin-top: 2rem;">
-            {poems.map((poem) => (
-              <a href={resolveRelative(fileData.slug!, poem.slug!)} class="poetry-card" key={poem.slug}>
-                <h3 class="poetry-card-title">{poem.frontmatter?.title ?? "قصيدة"}</h3>
-                <p class="poetry-card-excerpt">{poem.description || poem.text?.slice(0, 100) || "شعر عربي"}</p>
-              </a>
-            ))}
-          </div>
-        </div>
-      )
+      return <AldiwanIndexView fileData={fileData} allFiles={allFiles} />
     }
 
     // ══════════════════════════════════════════════════════════════
@@ -568,6 +540,7 @@ document.addEventListener("nav", () => {
     });
   });
 });
+${aldiwanClientScript}
 `
   return FolderContent
 }) satisfies QuartzComponentConstructor

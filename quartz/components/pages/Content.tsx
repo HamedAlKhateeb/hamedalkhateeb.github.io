@@ -6,6 +6,7 @@ import { visit } from "unist-util-visit"
 import { Root } from "hast"
 import { getDate } from "../Date"
 import readingTime from "reading-time"
+import { AldiwanIndexView, AldiwanPoemView, aldiwanClientScript } from "../DiwanViews"
 
 const Content: QuartzComponent = ({ fileData, tree, allFiles, cfg }: QuartzComponentProps) => {
   let processedTree = tree as Root
@@ -418,49 +419,117 @@ const Content: QuartzComponent = ({ fileData, tree, allFiles, cfg }: QuartzCompo
   }
 
   // ══════════════════════════════════════════════════════════════
-  // 4. POETRY HANDLING (Pipes & Verse Splitting)
+  // 4. POETRY HANDLING (Pipes / ✻ / = Verse Splitting — Aldiwan Style)
   // ══════════════════════════════════════════════════════════════
+  let parsedVerseCount = 0
   if (isPoetry || isArticle) {
     processedTree = JSON.parse(JSON.stringify(tree))
+    const verseSepSvgNode = () => ({
+      type: "element",
+      tagName: "i",
+      properties: { className: ["aldiwan-verse-sep"], "aria-hidden": "true" },
+      children: [
+        {
+          type: "element",
+          tagName: "svg",
+          properties: {
+            className: ["verse-sep-icon"],
+            viewBox: "0 0 16 16",
+            width: "13",
+            height: "13",
+            fill: "currentColor",
+          },
+          children: [
+            {
+              type: "element",
+              tagName: "path",
+              properties: {
+                d: "M8 0a1 1 0 0 1 1 1v5.268l4.562-2.634a1 1 0 1 1 1 1.732L10 8l4.562 2.634a1 1 0 1 1-1 1.732L9 9.732V15a1 1 0 1 1-2 0V9.732l-4.562 2.634a1 1 0 1 1-1-1.732L6 8 1.438 5.366a1 1 0 0 1 1-1.732L7 6.268V1a1 1 0 0 1 1-1",
+              },
+              children: [],
+            },
+          ],
+        },
+      ],
+    })
+
+    const splitHemistichs = (line: string): [string, string] | null => {
+      const pipeOrStar = /\s*(?:\||✻|✽|＊)\s*/
+      if (pipeOrStar.test(line)) {
+        const parts = line.split(pipeOrStar)
+        if (parts.length >= 2) return [parts[0].trim(), parts[1].trim()]
+      }
+      if (isPoetry && line.includes("=") && !line.includes("http")) {
+        const parts = line.split("=")
+        if (parts.length === 2 && parts[0].trim() && parts[1].trim()) {
+          return [parts[0].trim(), parts[1].trim()]
+        }
+      }
+      return null
+    }
+
     visit(processedTree, "element", (node: any) => {
       if (node.tagName === "p") {
-        const textContent = node.children
-          ?.map((c: any) => {
-            if (c.type === "text") return c.value
-            if (c.type === "element" && c.tagName === "br") return "\n"
-            return ""
-          })
-          .join("") ?? ""
+        const textContent =
+          node.children
+            ?.map((c: any) => {
+              if (c.type === "text") return c.value
+              if (c.type === "element" && c.tagName === "br") return "\n"
+              return ""
+            })
+            .join("") ?? ""
 
         // Never treat markdown tables as poems
         const isTable =
           textContent.includes("---") ||
           textContent.split("\n").some((l: string) => (l.match(/\|/g) || []).length > 2)
-        const hasPipe = textContent.includes("|") && !isTable
-        if (hasPipe) {
+        const hasVerseSep =
+          !isTable &&
+          (textContent.includes("|") ||
+            textContent.includes("✻") ||
+            textContent.includes("✽") ||
+            (isPoetry && textContent.includes("=") && !textContent.includes("http")))
+        if (hasVerseSep) {
           const lines = textContent.split("\n")
           const divChildren = lines
             .map((line: string) => {
               line = line.trim()
               if (!line) return { type: "text", value: "" }
-              if (line.includes("|")) {
-                const parts = line.split("|")
+              const pair = splitHemistichs(line)
+              if (pair) {
+                parsedVerseCount += 1
+                const [first, second] = pair
                 return {
                   type: "element",
                   tagName: "div",
-                  properties: { className: ["poem-line"] },
+                  properties: { className: ["poem-line", "aldiwan-poem-line"] },
                   children: [
                     {
                       type: "element",
-                      tagName: "div",
-                      properties: { className: ["hemistich", "first"] },
-                      children: [{ type: "text", value: parts[0].trim() }],
+                      tagName: "span",
+                      properties: { className: ["hemistich", "first", "aldiwan-hemistich"] },
+                      children: [
+                        {
+                          type: "element",
+                          tagName: "span",
+                          properties: { className: ["poem-visual-stretch"] },
+                          children: [{ type: "text", value: first }],
+                        },
+                      ],
                     },
+                    verseSepSvgNode(),
                     {
                       type: "element",
-                      tagName: "div",
-                      properties: { className: ["hemistich", "second"] },
-                      children: [{ type: "text", value: parts[1].trim() }],
+                      tagName: "span",
+                      properties: { className: ["hemistich", "second", "aldiwan-hemistich"] },
+                      children: [
+                        {
+                          type: "element",
+                          tagName: "span",
+                          properties: { className: ["poem-visual-stretch"] },
+                          children: [{ type: "text", value: second }],
+                        },
+                      ],
                     },
                   ],
                 }
@@ -475,7 +544,7 @@ const Content: QuartzComponent = ({ fileData, tree, allFiles, cfg }: QuartzCompo
             .filter((c: any) => c.type !== "text" || c.value !== "")
 
           node.tagName = "div"
-          node.properties = { className: ["poem-container"] }
+          node.properties = { className: ["poem-container", "aldiwan-verses-list"] }
           node.children = divChildren
         }
       }
@@ -535,87 +604,23 @@ const Content: QuartzComponent = ({ fileData, tree, allFiles, cfg }: QuartzCompo
   const content = htmlToJsx(fileData.filePath!, processedTree) as ComponentChildren
 
   // ══════════════════════════════════════════════════════════════
-  // 5. POETRY INDEX
+  // 5. POETRY INDEX (Exact Aldiwan Diwan Tab Layout)
   // ══════════════════════════════════════════════════════════════
   if (isPoetryIndex) {
-    const poems = allFiles.filter(
-      (f) =>
-        (f.slug?.toLowerCase().startsWith("ar/poetry/") ||
-          f.slug?.toLowerCase().startsWith("poetry/")) &&
-        !f.slug.endsWith("index"),
-    )
-    poems.sort((a, b) => (a.slug! > b.slug! ? 1 : -1))
-
-    return (
-      <div class="poetry-index-page" dir="rtl">
-        <header class="post-tl-header">
-          <h1>ديوان الشعر</h1>
-          <p style="color: var(--color-ink-muted); margin: 0;">قصائد وتأملات شعرية باللغة العربية الفصحى ({poems.length} قصيدة)</p>
-        </header>
-
-        <div class="poetry-grid" style="margin-top: 2rem;">
-          {poems.map((poem) => (
-            <a href={resolveRelative(fileData.slug!, poem.slug!)} class="poetry-card" key={poem.slug}>
-              <h3 class="poetry-card-title">{poem.frontmatter?.title ?? "قصيدة"}</h3>
-              <p class="poetry-card-excerpt">{poem.description || poem.text?.slice(0, 100) || "شعر عربي"}</p>
-            </a>
-          ))}
-        </div>
-      </div>
-    )
+    return <AldiwanIndexView fileData={fileData} allFiles={allFiles} />
   }
 
   // ══════════════════════════════════════════════════════════════
-  // 6. SINGLE POEM PAGE
+  // 6. SINGLE POEM PAGE (Exact Aldiwan Reader Card Layout)
   // ══════════════════════════════════════════════════════════════
   if (isPoetry) {
-    const uniquePoems = Array.from(
-      new Map(
-        allFiles
-          .filter(
-            (f) =>
-              (f.slug?.toLowerCase().startsWith("ar/poetry/") ||
-                f.slug?.toLowerCase().startsWith("poetry/")) &&
-              !f.slug.endsWith("index"),
-          )
-          .map((item) => [item.slug, item]),
-      ).values(),
-    )
-    uniquePoems.sort((a, b) => (a.slug! > b.slug! ? 1 : -1))
-
-    const currentIndex = uniquePoems.findIndex((f) => f.slug === fileData.slug)
-    const prevPoem = currentIndex > 0 ? uniquePoems[currentIndex - 1] : null
-    const nextPoem = currentIndex < uniquePoems.length - 1 ? uniquePoems[currentIndex + 1] : null
-    const poemTitle = fileData.frontmatter?.title || ""
-
     return (
-      <div class="post-single-card" dir="rtl">
-        <div class="post-single-body">
-          <div class="post-single-head">
-            <h1 class="post-single-title">{poemTitle}</h1>
-            <div class="post-single-meta">
-              <span>حامد الخطيب</span>
-              <span class="meta-sep">•</span>
-              <span>شعر عمودي</span>
-            </div>
-          </div>
-          <div class="post-content">{content}</div>
-          <div class="post-navigation">
-            {prevPoem ? (
-              <a href={resolveRelative(fileData.slug!, prevPoem.slug!)} class="nav-previous">
-                <span class="nav-label">القصيدة السابقة</span>
-                <span class="nav-title">{prevPoem.frontmatter?.title || "السابقة"}</span>
-              </a>
-            ) : <span />}
-            {nextPoem ? (
-              <a href={resolveRelative(fileData.slug!, nextPoem.slug!)} class="nav-next">
-                <span class="nav-label">القصيدة التالية</span>
-                <span class="nav-title">{nextPoem.frontmatter?.title || "التالية"}</span>
-              </a>
-            ) : <span />}
-          </div>
-        </div>
-      </div>
+      <AldiwanPoemView
+        fileData={fileData}
+        allFiles={allFiles}
+        content={content}
+        verseCount={parsedVerseCount}
+      />
     )
   }
 
@@ -701,6 +706,7 @@ document.addEventListener("nav", () => {
     });
   });
 });
+${aldiwanClientScript}
 `
 
 export default (() => Content) satisfies QuartzComponentConstructor
