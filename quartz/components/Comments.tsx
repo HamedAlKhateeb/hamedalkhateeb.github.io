@@ -178,6 +178,8 @@ export default ((opts: Options) => {
       width: var(--icon-btn-size, 40px);
       height: var(--icon-btn-size, 40px);
       aspect-ratio: 1 / 1;
+      padding: 0;
+      cursor: pointer;
       border-radius: var(--radius-md, 8px);
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);

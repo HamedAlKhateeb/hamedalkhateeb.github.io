@@ -153,14 +153,6 @@ export const AldiwanIndexView = ({
                 <span>{poems.length} قصيدة</span>
               </div>
             </div>
-            <a
-              href="https://www.aldiwan.net/user/hsmefhgmailcom"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="aldiwan-external-btn"
-            >
-              صفحتي على الديوان ↗
-            </a>
           </div>
           <p class="aldiwan-poet-bio">
             مهندس مصري يهوى الشعر ويحب البلاغة، وهنا ديوان يجمع قصائدي العمودية وتأملاتي الشعرية باللغة العربية الفصحى.
@@ -289,8 +281,6 @@ export const AldiwanPoemView = ({
   const topic = ((fileData.frontmatter?.topic as string) || "").trim()
   const meter = ((fileData.frontmatter?.meter as string) || "").trim()
   const rhyme = ((fileData.frontmatter?.rhyme as string) || "").trim()
-  const source = ((fileData.frontmatter?.source as string) || "").trim()
-  const isAldiwanSource = source.startsWith("http")
   const effectiveVerseCount = verseCount > 0 ? verseCount : extractPoemVersesFromText(fileData.text).length
 
   return (
@@ -404,16 +394,6 @@ export const AldiwanPoemView = ({
             {poemType && <span class="aldiwan-tag">{poemType}</span>}
             {meter && <span class="aldiwan-tag">{meter}</span>}
             {rhyme && <span class="aldiwan-tag">{rhyme}</span>}
-            {isAldiwanSource && (
-              <a
-                href={source}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="aldiwan-tag aldiwan-tag-link"
-              >
-                القصيدة على موقع الديوان ↗
-              </a>
-            )}
           </div>
         </footer>
 
@@ -583,7 +563,10 @@ export const aldiwanClientScript = `
       shareBtn.dataset.bound = "1";
       shareBtn.addEventListener("click", async () => {
         const title = document.getElementById("poem-title")?.textContent?.trim() || document.title;
-        const url = window.location.href;
+        let url = window.location.origin + window.location.pathname;
+        try {
+          url = new URL(url).href;
+        } catch {}
         if (navigator.share) {
           try {
             await navigator.share({ title, url });
