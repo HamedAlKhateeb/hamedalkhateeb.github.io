@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400" role="img" aria-label="رسم فيكتور تعبيري لمقال كيف تحصل على أفكار الشركات الناشئة: إنسان يجري في مسار دائري صاعد حول جبل نحو هدف مضيء في القمة">
+  <defs>
+    <linearGradient id="bg-ideas" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAF7EE"/>
+      <stop offset="100%" stop-color="#EFE9D6"/>
+    </linearGradient>
+    <linearGradient id="mountain-left" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#275C9E"/>
+      <stop offset="100%" stop-color="#173A69"/>
+    </linearGradient>
+    <linearGradient id="mountain-right" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E4E8C"/>
+      <stop offset="100%" stop-color="#132B4C"/>
+    </linearGradient>
+    <radialGradient id="beacon-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#D49A2A" stop-opacity="0.45"/>
+      <stop offset="60%" stop-color="#D49A2A" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#D49A2A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="400" fill="url(#bg-ideas)"/>
+
+  <!-- Subtle editorial topographic arcs in sky -->
+  <g fill="none" stroke="#D8D1BD" stroke-width="1.2" opacity="0.7">
+    <circle cx="400" cy="82" r="95" stroke-dasharray="4 6"/>
+    <circle cx="400" cy="82" r="155"/>
+    <circle cx="400" cy="82" r="225" stroke-dasharray="6 8"/>
+    <circle cx="400" cy="82" r="300" opacity="0.5"/>
+  </g>
+
+  <!-- Subtle horizon line & distant foothills -->
+  <path d="M0 342 Q140 296 270 330 T550 326 T800 336 L800 400 L0 400 Z" fill="#E6DEC8"/>
+  <path d="M0 356 Q190 330 390 352 T800 346 L800 400 L0 400 Z" fill="#DDD3B8"/>
+
+  <!-- Beacon glow at summit -->
+  <circle cx="400" cy="82" r="76" fill="url(#beacon-glow)"/>
+
+  <!-- Back part of spiral path behind mountain -->
+  <g fill="none" stroke="#B83227" stroke-width="3" stroke-dasharray="7 6" opacity="0.42" stroke-linecap="round">
+    <path d="M238 308 C220 278, 580 258, 558 286"/>
+    <path d="M286 226 C276 202, 524 190, 508 212"/>
+    <path d="M336 154 C332 138, 468 132, 460 146"/>
+  </g>
+
+  <!-- Geometric Mountain -->
+  <polygon points="400,88 185,365 400,365" fill="url(#mountain-left)"/>
+  <polygon points="400,88 615,365 400,365" fill="url(#mountain-right)"/>
+  <!-- Subtle snow / light ridge facet -->
+  <polygon points="400,88 352,150 385,142 400,162 418,140 448,150" fill="#FAF7EE" opacity="0.92"/>
+  <line x1="400" y1="88" x2="400" y2="365" stroke="#FAF7EE" stroke-width="1.2" opacity="0.22"/>
+
+  <!-- Front spiral circular path ascending the mountain -->
+  <g fill="none" stroke-linecap="round">
+    <!-- Soft shadow under trail -->
+    <path d="M222 332 C265 362, 535 344, 558 286" stroke="#132B4C" stroke-width="8" opacity="0.35"/>
+    <path d="M244 276 C288 302, 502 278, 514 234" stroke="#132B4C" stroke-width="7" opacity="0.35"/>
+    <path d="M294 214 C330 232, 470 214, 474 176" stroke="#132B4C" stroke-width="6" opacity="0.35"/>
+    <path d="M342 152 C368 164, 434 152, 432 126 C430 112, 412 104, 400 94" stroke="#132B4C" stroke-width="5" opacity="0.35"/>
+
+    <!-- Main luminous circular ascending track -->
+    <path d="M222 332 C265 362, 535 344, 558 286" stroke="#FAF7EE" stroke-width="4.5"/>
+    <path d="M244 276 C288 302, 502 278, 514 234" stroke="#FAF7EE" stroke-width="4"/>
+    <path d="M294 214 C330 232, 470 214, 474 176" stroke="#D49A2A" stroke-width="3.8"/>
+    <path d="M342 152 C368 164, 434 152, 432 126 C430 112, 412 104, 400 94" stroke="#D49A2A" stroke-width="3.4"/>
+
+    <!-- Terracotta progress accent on the active segment -->
+    <path d="M294 214 C324 228, 368 225, 398 216" stroke="#B83227" stroke-width="4.5"/>
+  </g>
+
+  <!-- Waypoint dots along the circular path -->
+  <circle cx="244" cy="276" r="4.5" fill="#FAF7EE" stroke="#1E4E8C" stroke-width="2"/>
+  <circle cx="514" cy="234" r="4.5" fill="#FAF7EE" stroke="#1E4E8C" stroke-width="2"/>
+  <circle cx="474" cy="176" r="4.5" fill="#D49A2A" stroke="#1B1C19" stroke-width="1.8"/>
+
+  <!-- Runner Figure mid-stride running along the spiral trail -->
+  <g transform="translate(384, 198) rotate(-14)">
+    <!-- Motion streaks behind runner -->
+    <line x1="-26" y1="-2" x2="-12" y2="-2" stroke="#FAF7EE" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+    <line x1="-30" y1="6" x2="-16" y2="6" stroke="#D49A2A" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+    <!-- Head -->
+    <circle cx="10" cy="-22" r="5.5" fill="#FAF7EE" stroke="#1B1C19" stroke-width="2"/>
+    <!-- Torso -->
+    <path d="M7 -15 L1 -2" stroke="#B83227" stroke-width="5.5" stroke-linecap="round"/>
+    <!-- Forward Arm -->
+    <path d="M6 -12 L17 -8 L21 -14" fill="none" stroke="#FAF7EE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Back Arm -->
+    <path d="M5 -12 L-5 -7 L-10 -12" fill="none" stroke="#FAF7EE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Front Leg -->
+    <path d="M2 -2 L12 5 L17 15" fill="none" stroke="#FAF7EE" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Back Leg -->
+    <path d="M1 -2 L-8 8 L-16 6" fill="none" stroke="#FAF7EE" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Target Goal / Radiant Beacon Flag at Summit -->
+  <g transform="translate(400, 82)">
+    <line x1="0" y1="6" x2="0" y2="-32" stroke="#1B1C19" stroke-width="2.6" stroke-linecap="round"/>
+    <polygon points="0,-32 28,-22 0,-12" fill="#B83227"/>
+    <!-- Radiant goal star -->
+    <circle cx="0" cy="-36" r="7" fill="#D49A2A" stroke="#FAF7EE" stroke-width="2"/>
+    <g stroke="#D49A2A" stroke-width="2" stroke-linecap="round">
+      <line x1="0" y1="-52" x2="0" y2="-47"/>
+      <line x1="14" y1="-44" x2="10" y2="-41"/>
+      <line x1="-14" y1="-44" x2="-10" y2="-41"/>
+      <line x1="-17" y1="-34" x2="-12" y2="-35"/>
+    </g>
+  </g>
+
+  <!-- Subtle editorial framing corner marks -->
+  <g stroke="#605D52" stroke-width="1.5" fill="none" opacity="0.45">
+    <path d="M24 44 L24 24 L44 24"/>
+    <path d="M756 24 L776 24 L776 44"/>
+    <path d="M24 356 L24 376 L44 376"/>
+    <path d="M756 376 L776 376 L776 356"/>
+  </g>
+</svg>

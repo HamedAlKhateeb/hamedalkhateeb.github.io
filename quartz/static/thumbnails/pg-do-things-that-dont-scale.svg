@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400" role="img" aria-label="رسم فيكتور تعبيري لمقال افعل أشياء لا تقبل التوسع: ذراع تدوير يدوية تشعل شرارة نمو أسي متصاعد">
+  <defs>
+    <linearGradient id="bg-scale" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAF7EE"/>
+      <stop offset="100%" stop-color="#F1EBDA"/>
+    </linearGradient>
+    <linearGradient id="curve-grad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#B83227"/>
+      <stop offset="55%" stop-color="#D49A2A"/>
+      <stop offset="100%" stop-color="#1E4E8C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="400" fill="url(#bg-scale)"/>
+
+  <!-- Subtle architectural coordinate grid -->
+  <g stroke="#DCD5C2" stroke-width="1" opacity="0.65">
+    <line x1="80" y1="330" x2="730" y2="330"/>
+    <line x1="80" y1="270" x2="730" y2="270" stroke-dasharray="4 6"/>
+    <line x1="80" y1="210" x2="730" y2="210" stroke-dasharray="4 6"/>
+    <line x1="80" y1="150" x2="730" y2="150" stroke-dasharray="4 6"/>
+    <line x1="80" y1="90" x2="730" y2="90" stroke-dasharray="4 6"/>
+    <line x1="170" y1="65" x2="170" y2="335" stroke-dasharray="4 6"/>
+    <line x1="330" y1="65" x2="330" y2="335" stroke-dasharray="4 6"/>
+    <line x1="490" y1="65" x2="490" y2="335" stroke-dasharray="4 6"/>
+    <line x1="650" y1="65" x2="650" y2="335" stroke-dasharray="4 6"/>
+  </g>
+
+  <!-- Left: Hand-Crank Flywheel (manual unscalable start) -->
+  <g transform="translate(175, 255)">
+    <!-- Rotation motion arcs -->
+    <path d="M-82 -35 A88 88 0 0 1 -18 -86" fill="none" stroke="#B83227" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+    <polygon points="-14,-89 -26,-92 -21,-80" fill="#B83227"/>
+
+    <!-- Outer flywheel ring -->
+    <circle cx="0" cy="0" r="64" fill="#FAF7EE" stroke="#1E4E8C" stroke-width="10"/>
+    <circle cx="0" cy="0" r="46" fill="none" stroke="#CFC9B8" stroke-width="2" stroke-dasharray="6 5"/>
+    <!-- Spokes -->
+    <g stroke="#1E4E8C" stroke-width="5" stroke-linecap="round">
+      <line x1="0" y1="-58" x2="0" y2="58"/>
+      <line x1="-58" y1="0" x2="58" y2="0"/>
+      <line x1="-41" y1="-41" x2="41" y2="41"/>
+      <line x1="-41" y1="41" x2="41" y2="-41"/>
+    </g>
+    <!-- Center hub -->
+    <circle cx="0" cy="0" r="18" fill="#1B1C19"/>
+    <circle cx="0" cy="0" r="7" fill="#D49A2A"/>
+    <!-- Crank arm & handle -->
+    <path d="M0 0 L-54 -44" stroke="#B83227" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="-54" cy="-44" r="12" fill="#B83227" stroke="#FAF7EE" stroke-width="3"/>
+  </g>
+
+  <!-- Sparks / Contained Fire bridging crank to growth -->
+  <g fill="#D49A2A">
+    <circle cx="258" cy="285" r="5"/>
+    <circle cx="282" cy="264" r="3.5" fill="#B83227"/>
+    <circle cx="268" cy="242" r="4"/>
+  </g>
+
+  <!-- Exponential Compound Growth Curve -->
+  <path d="M240 315 C340 315, 435 298, 515 235 C585 180, 635 122, 682 76"
+        fill="none" stroke="url(#curve-grad)" stroke-width="6.5" stroke-linecap="round"/>
+  <!-- Soft area fill under curve -->
+  <path d="M240 315 C340 315, 435 298, 515 235 C585 180, 635 122, 682 76 L682 330 L240 330 Z"
+        fill="#1E4E8C" opacity="0.07"/>
+
+  <!-- Early individual users (hand-recruited, distinct circles) -->
+  <g stroke="#FAF7EE" stroke-width="2.5">
+    <circle cx="275" cy="313" r="8" fill="#B83227"/>
+    <circle cx="325" cy="308" r="8.5" fill="#B83227"/>
+    <circle cx="378" cy="296" r="9.5" fill="#D49A2A"/>
+    <circle cx="435" cy="276" r="10.5" fill="#D49A2A"/>
+    <circle cx="496" cy="246" r="11.5" fill="#1E4E8C"/>
+  </g>
+
+  <!-- Multiplying constellation of users along upper momentum -->
+  <g opacity="0.88">
+    <circle cx="545" cy="208" r="7" fill="#1E4E8C"/>
+    <circle cx="572" cy="222" r="5" fill="#D49A2A"/>
+    <circle cx="588" cy="176" r="7.5" fill="#1E4E8C"/>
+    <circle cx="614" cy="192" r="5.5" fill="#B83227"/>
+    <circle cx="626" cy="142" r="8" fill="#1E4E8C"/>
+    <circle cx="658" cy="156" r="5" fill="#D49A2A"/>
+    <circle cx="556" cy="166" r="4.5" fill="#B83227"/>
+    <circle cx="602" cy="120" r="5" fill="#D49A2A"/>
+    <circle cx="668" cy="118" r="6.5" fill="#1E4E8C"/>
+  </g>
+
+  <!-- Connecting network filaments in upper right -->
+  <g stroke="#1E4E8C" stroke-width="1.4" opacity="0.35">
+    <line x1="545" y1="208" x2="572" y2="222"/>
+    <line x1="588" y1="176" x2="614" y2="192"/>
+    <line x1="626" y1="142" x2="658" y2="156"/>
+    <line x1="588" y1="176" x2="556" y2="166"/>
+    <line x1="626" y1="142" x2="602" y2="120"/>
+  </g>
+
+  <!-- Paper-plane / Launch Vector Arrow at Peak -->
+  <g transform="translate(686, 72) rotate(-42)">
+    <polygon points="24,0 -14,-13 -6,0 -14,13" fill="#B83227" stroke="#FAF7EE" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="-6" y1="0" x2="22" y2="0" stroke="#FAF7EE" stroke-width="1.5"/>
+  </g>
+
+  <!-- Subtle editorial framing corner marks -->
+  <g stroke="#605D52" stroke-width="1.5" fill="none" opacity="0.45">
+    <path d="M24 44 L24 24 L44 24"/>
+    <path d="M756 24 L776 24 L776 44"/>
+    <path d="M24 356 L24 376 L44 376"/>
+    <path d="M756 376 L776 376 L776 356"/>
+  </g>
+</svg>
