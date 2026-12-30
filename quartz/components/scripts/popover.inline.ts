@@ -41,6 +41,55 @@ async function mouseEnterHandler(
 
   const targetUrl = new URL(link.href)
   const hash = decodeURIComponent(targetUrl.hash)
+  const isSamePageHash =
+    targetUrl.origin === window.location.origin &&
+    targetUrl.pathname === window.location.pathname &&
+    hash.length > 1
+
+  if (isSamePageHash) {
+    const targetId = hash.slice(1)
+    const isFootnoteTarget =
+      /^(pg-note-|tr-note-|user-content-fn-|fn-)/.test(targetId) ||
+      link.hasAttribute("data-footnote-ref")
+
+    if (isFootnoteTarget) {
+      const targetEl = document.getElementById(targetId)
+      if (!targetEl) return
+
+      const footnotePopoverId = `popover-footnote-${targetId}`
+      let popoverElement = document.getElementById(footnotePopoverId)
+
+      if (!popoverElement) {
+        popoverElement = document.createElement("div")
+        popoverElement.id = footnotePopoverId
+        popoverElement.classList.add("popover", "popover-footnote")
+
+        const popoverInner = document.createElement("div")
+        popoverInner.classList.add("popover-inner", "popover-footnote-inner")
+
+        const dir =
+          targetEl.closest("[dir]")?.getAttribute("dir") ||
+          document.documentElement.getAttribute("dir") ||
+          "rtl"
+        popoverInner.setAttribute("dir", dir)
+
+        const clone = targetEl.cloneNode(true) as HTMLElement
+        clone.removeAttribute("id")
+        clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"))
+        clone.querySelectorAll(".data-footnote-backref").forEach((el) => el.remove())
+
+        popoverInner.innerHTML = clone.innerHTML
+        popoverElement.appendChild(popoverInner)
+        document.body.appendChild(popoverElement)
+      }
+
+      clearActivePopover()
+      popoverElement.classList.add("active-popover")
+      setPosition(popoverElement)
+      return
+    }
+  }
+
   targetUrl.hash = ""
   targetUrl.search = ""
   const popoverId = `popover-${link.pathname}`
@@ -121,8 +170,16 @@ function clearActivePopover() {
 }
 
 document.addEventListener("nav", () => {
-  const links = [...document.querySelectorAll("a.internal")] as HTMLAnchorElement[]
-  for (const link of links) {
+  // Remove stale footnote popovers from previous SPA page
+  document.querySelectorAll(".popover-footnote").forEach((el) => el.remove())
+
+  const links = [
+    ...document.querySelectorAll(
+      'a.internal, a[href^="#pg-note-"], a[href^="#tr-note-"], a[href^="#user-content-fn-"], a[data-footnote-ref]',
+    ),
+  ] as HTMLAnchorElement[]
+  const uniqueLinks = [...new Set(links)]
+  for (const link of uniqueLinks) {
     link.addEventListener("mouseenter", mouseEnterHandler)
     link.addEventListener("mouseleave", clearActivePopover)
     window.addCleanup(() => {
